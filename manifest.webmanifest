@@ -1,0 +1,17 @@
+{
+  "name": "J + A",
+  "short_name": "J + A",
+  "description": "A private relationship hub for weekly check-ins, intimacy, dates, and plans.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe6",
+  "theme_color": "#b66a45",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

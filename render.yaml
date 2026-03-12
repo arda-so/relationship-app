@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: relationship-app
+    env: python
+    rootDir: relationship_app
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: relationship-app-db
+          property: connectionString
+      - key: REL_APP_HOST
+        value: 0.0.0.0
+      - key: REL_APP_PORT
+        value: 10000
+      - key: REL_APP_PASSWORD
+        sync: false
+
+databases:
+  - name: relationship-app-db

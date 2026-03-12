@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b66a45" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>J + A Relationship App</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --paper: #f6efe6;
+      --panel: rgba(255, 250, 245, 0.94);
+      --line: #e2d3c2;
+      --ink: #2f241d;
+      --soft: #796859;
+      --accent: #b66a45;
+      --accent-soft: #f1e0d1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #fae8d8 0, transparent 28%),
+        radial-gradient(circle at bottom right, #eed8c2 0, transparent 25%),
+        linear-gradient(180deg, #f6efe7 0%, #efe5db 100%);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 16px 42px;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+    .hero-copy {
+      max-width: 640px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(182, 106, 69, 0.18);
+      background: rgba(255, 247, 239, 0.86);
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 600;
+    }
+    .sub {
+      margin: 0;
+      color: var(--soft);
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(77, 55, 40, 0.08);
+      backdrop-filter: blur(10px);
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(246, 239, 230, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+      padding: 16px;
+    }
+    .overlay.active {
+      display: flex;
+    }
+    .auth-card {
+      width: min(420px, 100%);
+      padding: 24px;
+    }
+    .nav {
+      padding: 16px;
+      position: sticky;
+      top: 16px;
+    }
+    .nav-buttons {
+      display: grid;
+      gap: 10px;
+    }
+    .nav button,
+    .button {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fffaf4;
+      color: var(--ink);
+      padding: 11px 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+    .nav button.active,
+    .button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff9f5;
+    }
+    .nav button:active,
+    .button:active {
+      transform: translateY(1px);
+    }
+    .button[hidden] {
+      display: none;
+    }
+    .tip {
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--accent-soft);
+      border-radius: 14px;
+      color: var(--soft);
+      font-size: 0.92rem;
+    }
+    .tip strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .content {
+      display: grid;
+      gap: 16px;
+    }
+    .section {
+      display: none;
+      padding: 20px;
+    }
+    .section.active {
+      display: block;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+    }
+    .copy {
+      margin: 0 0 18px;
+      color: var(--soft);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff7ef;
+      border: 1px solid var(--line);
+    }
+    .stat strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.6rem;
+    }
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffdf9;
+      padding: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--soft);
+      font-size: 0.92rem;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fffdf9;
+      color: var(--ink);
+      font: inherit;
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .section-title-row {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .home-card {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .home-card .mini-card {
+      height: 100%;
+    }
+    .cta-copy {
+      margin: 0 0 14px;
+      color: var(--soft);
+      line-height: 1.45;
+    }
+    .install-note {
+      font-size: 0.88rem;
+      color: var(--soft);
+      margin-top: 10px;
+    }
+    .feed {
+      border-top: 1px solid var(--line);
+      margin-top: 18px;
+      padding-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .entry {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+    .entry:last-child { border-bottom: 0; }
+    .entry strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .entry-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .entry small {
+      color: var(--soft);
+    }
+    .error {
+      color: #9c3e2e;
+      min-height: 1.2em;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .nav { position: static; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .home-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      body { padding-bottom: 98px; }
+      .shell { padding: 18px 12px 20px; }
+      .hero { flex-direction: column; align-items: start; gap: 14px; }
+      .toolbar { width: 100%; }
+      .toolbar .button { flex: 1; min-width: 0; }
+      .two, .three, .stats { grid-template-columns: 1fr; }
+      .panel { border-radius: 20px; }
+      .section { padding: 16px; }
+      .nav {
+        position: fixed;
+        inset: auto 10px 12px 10px;
+        z-index: 15;
+        padding: 10px;
+        background: rgba(255, 250, 245, 0.94);
+      }
+      .nav-buttons {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .nav button {
+        min-height: 56px;
+        padding: 8px 6px;
+        font-size: 0.75rem;
+        line-height: 1.15;
+      }
+      .tip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="authOverlay">
+    <div class="panel auth-card">
+      <h2>Unlock App</h2>
+      <p class="copy">Use one shared password for this local app.</p>
+      <form id="loginForm" class="grid">
+        <div>
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
+        </div>
+        <div class="actions">
+          <button class="button primary" type="submit">Unlock</button>
+        </div>
+        <div class="error" id="authError"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Private mobile web app</div>
+        <h1>J + A</h1>
+        <p class="sub">Built to feel like an app on phone, not like a spreadsheet in a browser.</p>
+      </div>
+      <div class="toolbar">
+        <button class="button primary" id="installButton" type="button" hidden>Install App</button>
+        <button class="button" id="refreshButton" type="button">Refresh</button>
+        <button class="button" id="exportButton" type="button">Export Backup</button>
+        <button class="button" id="logoutButton" type="button">Lock</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel nav">
+        <div class="nav-buttons">
+          <button class="active" data-section="home">Home</button>
+          <button data-section="weekly">Weekly</button>
+          <button data-section="intimacy">Intimacy</button>
+          <button data-section="dates">Dates</button>
+          <button data-section="future">Plans</button>
+        </div>
+        <div class="tip">
+          <strong>Install on phone</strong>
+          Add this to the home screen after deployment and it will open like an app.
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="panel section active" id="home">
+          <div class="section-title-row">
+            <div>
+              <h2>Home</h2>
+              <p class="copy">Use weekly check-ins consistently. Use the other sections only when they matter.</p>
+            </div>
+          </div>
+          <div class="home-card">
+            <div class="mini-card">
+              <h2 style="font-size:1.1rem;">How To Use It</h2>
+              <p class="cta-copy">Weekly for check-ins. Occasionally for intimacy. Anytime for date ideas. Monthly for plans. That cadence is what keeps this useful long term.</p>
+              <button class="button primary" id="homeInstallButton" type="button" hidden>Install On This Device</button>
+              <div class="install-note" id="installNote">After deployment, this can be added to your phone home screen and used like an app.</div>
+            </div>
+            <div class="mini-card">
+              <h2 style="font-size:1.1rem;">Status</h2>
+              <p class="cta-copy">Private app with password support and PostgreSQL storage. Works best as a deployed web app for phone use.</p>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong id="countWeekly">0</strong><span>Weekly Check-Ins</span></div>
+            <div class="stat"><strong id="countIntimacy">0</strong><span>Intimacy Notes</span></div>
+            <div class="stat"><strong id="countDates">0</strong><span>Date Ideas</span></div>
+            <div class="stat"><strong id="countFuture">0</strong><span>Future Plans</span></div>
+          </div>
+          <div class="feed" id="recentFeed"></div>
+        </section>
+
+        <section class="panel section" id="weekly">
+          <div class="section-title-row">
+            <div>
+              <h2>Weekly Check-In</h2>
+              <p class="copy">One row per week. Keep it short enough that you will still do it in three months.</p>
+            </div>
+          </div>
+          <form id="weeklyForm" class="grid">
+            <input id="weekly_id" name="id" type="hidden" />
+            <div class="two">
+              <div>
+                <label for="week_of">Week Of</label>
+                <input id="week_of" name="week_of" type="date" required />
+              </div>
+              <div>
+                <label for="shared_notes">Shared Notes</label>
+                <textarea id="shared_notes" name="shared_notes"></textarea>
+              </div>
+            </div>
+            <div class="two">
+              <div class="mini-card">
+                <h2 style="font-size:1.08rem;">J</h2>
+                <div class="grid">
+                  <div><label for="j_best_part">Best Part</label><textarea id="j_best_part" name="j_best_part"></textarea></div>
+                  <div><label for="j_hard_part">Hard Part</label><textarea id="j_hard_part" name="j_hard_part"></textarea></div>
+                  <div><label for="j_appreciation">Appreciation</label><textarea id="j_appreciation" name="j_appreciation"></textarea></div>
+                  <div><label for="j_support_next_week">Support Needed Next Week</label><textarea id="j_support_next_week" name="j_support_next_week"></textarea></div>
+                </div>
+              </div>
+              <div class="mini-card">
+                <h2 style="font-size:1.08rem;">A</h2>
+                <div class="grid">
+                  <div><label for="a_best_part">Best Part</label><textarea id="a_best_part" name="a_best_part"></textarea></div>
+                  <div><label for="a_hard_part">Hard Part</label><textarea id="a_hard_part" name="a_hard_part"></textarea></div>
+                  <div><label for="a_appreciation">Appreciation</label><textarea id="a_appreciation" name="a_appreciation"></textarea></div>
+                  <div><label for="a_support_next_week">Support Needed Next Week</label><textarea id="a_support_next_week" name="a_support_next_week"></textarea></div>
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="button primary" type="submit">Save Weekly Check-In</button>
+              <button class="button" id="weeklyCancelEdit" type="button" hidden>Cancel Edit</button>
+            </div>
+            <div class="error" id="weeklyError"></div>
+          </form>
+          <div class="feed" id="weeklyFeed"></div>
+        </section>
+
+        <section class="panel section" id="intimacy">
+          <div class="section-title-row">
+            <div>
+              <h2>Intimacy</h2>
+              <p class="copy">Use this for real conversations, not constant tracking.</p>
+            </div>
+          </div>
+          <form id="intimacyForm" class="grid">
+            <input id="intimacy_id" name="id" type="hidden" />
+            <div class="three">
+              <div><label for="category">Category</label><select id="category" name="category"><option>Desire</option><option>Fantasy</option><option>Non-sexual intimacy</option><option>Mood setter</option><option>Boundary</option></select></div>
+              <div><label for="j_idea">J</label><input id="j_idea" name="j_idea" type="text" /></div>
+              <div><label for="a_idea">A</label><input id="a_idea" name="a_idea" type="text" /></div>
+            </div>
+            <div class="two">
+              <div><label for="j_preference">J - Yes / No / Maybe</label><input id="j_preference" name="j_preference" type="text" /></div>
+              <div><label for="a_preference">A - Yes / No / Maybe</label><input id="a_preference" name="a_preference" type="text" /></div>
+            </div>
+            <div class="two">
+              <div><label for="shared_notes_intimacy">Shared Notes</label><textarea id="shared_notes_intimacy" name="shared_notes"></textarea></div>
+              <div><label for="last_updated">Last Updated</label><input id="last_updated" name="last_updated" type="date" /></div>
+            </div>
+            <div class="actions"><button class="button primary" type="submit">Save Entry</button></div>
+            <div class="actions"><button class="button" id="intimacyCancelEdit" type="button" hidden>Cancel Edit</button></div>
+            <div class="error" id="intimacyError"></div>
+          </form>
+          <div class="feed" id="intimacyFeed"></div>
+        </section>
+
+        <section class="panel section" id="dates">
+          <div class="section-title-row">
+            <div>
+              <h2>Date Night Bank</h2>
+              <p class="copy">Keep this as an idea list, not an obligation list.</p>
+            </div>
+          </div>
+          <form id="datesForm" class="grid">
+            <input id="dates_id" name="id" type="hidden" />
+            <div class="three">
+              <div><label for="date_idea">Date Idea</label><input id="date_idea" name="date_idea" type="text" required /></div>
+              <div><label for="vibe">Vibe</label><input id="vibe" name="vibe" type="text" /></div>
+              <div><label for="planned_by">Who Planned It?</label><input id="planned_by" name="planned_by" type="text" /></div>
+            </div>
+            <div class="three">
+              <div><label for="status">Status</label><input id="status" name="status" type="text" /></div>
+              <div><label for="rating">Rating</label><input id="rating" name="rating" type="text" /></div>
+              <div><label for="do_again">Would We Do This Again?</label><input id="do_again" name="do_again" type="text" /></div>
+            </div>
+            <div><label for="notes">Notes</label><textarea id="notes" name="notes"></textarea></div>
+            <div class="actions"><button class="button primary" type="submit">Save Date Idea</button></div>
+            <div class="actions"><button class="button" id="datesCancelEdit" type="button" hidden>Cancel Edit</button></div>
+            <div class="error" id="datesError"></div>
+          </form>
+          <div class="feed" id="datesFeed"></div>
+        </section>
+
+        <section class="panel section" id="future">
+          <div class="section-title-row">
+            <div>
+              <h2>Future Plans</h2>
+              <p class="copy">Keep dreams and small next steps together so plans stay real.</p>
+            </div>
+          </div>
+          <form id="futureForm" class="grid">
+            <input id="future_id" name="id" type="hidden" />
+            <div class="three">
+              <div><label for="plan_type">Type</label><input id="plan_type" name="plan_type" type="text" /></div>
+              <div><label for="topic_goal">Topic / Goal</label><input id="topic_goal" name="topic_goal" type="text" required /></div>
+              <div><label for="next_step">Next Step</label><input id="next_step" name="next_step" type="text" /></div>
+            </div>
+            <div class="three">
+              <div><label for="j_notes_future">J</label><input id="j_notes_future" name="j_notes" type="text" /></div>
+              <div><label for="a_notes_future">A</label><input id="a_notes_future" name="a_notes" type="text" /></div>
+              <div><label for="status_future">Status</label><input id="status_future" name="status" type="text" /></div>
+            </div>
+            <div><label for="progress_notes">Notes / Progress</label><textarea id="progress_notes" name="progress_notes"></textarea></div>
+            <div class="actions"><button class="button primary" type="submit">Save Plan</button></div>
+            <div class="actions"><button class="button" id="futureCancelEdit" type="button" hidden>Cancel Edit</button></div>
+            <div class="error" id="futureError"></div>
+          </form>
+          <div class="feed" id="futureFeed"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const routes = {
+      weekly: "/api/weekly",
+      intimacy: "/api/intimacy",
+      dates: "/api/dates",
+      future: "/api/future"
+    };
+
+    const state = {
+      weekly: [],
+      intimacy: [],
+      dates: [],
+      future: []
+    };
+    let deferredInstallPrompt = null;
+    const forms = {
+      weekly: document.getElementById("weeklyForm"),
+      intimacy: document.getElementById("intimacyForm"),
+      dates: document.getElementById("datesForm"),
+      future: document.getElementById("futureForm")
+    };
+    const installButtons = [
+      document.getElementById("installButton"),
+      document.getElementById("homeInstallButton")
+    ];
+
+    function setActive(sectionId) {
+      document.querySelectorAll(".nav button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.section === sectionId);
+      });
+      document.querySelectorAll(".section").forEach((section) => {
+        section.classList.toggle("active", section.id === sectionId);
+      });
+    }
+
+    document.querySelectorAll(".nav button").forEach((button) => {
+      button.addEventListener("click", () => {
+        setActive(button.dataset.section);
+        if (window.innerWidth <= 760) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    });
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    async function apiGet(path) {
+      const response = await fetch(path);
+      if (response.status === 401) throw new Error("UNAUTHORIZED");
+      if (!response.ok) throw new Error("Request failed");
+      return response.json();
+    }
+
+    async function apiRequest(path, method, payload) {
+      const response = await fetch(path, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+      if (response.status === 401) throw new Error("UNAUTHORIZED");
+      if (!response.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    function setAuthOverlay(active, message = "") {
+      document.getElementById("authOverlay").classList.toggle("active", active);
+      document.getElementById("authError").textContent = message;
+    }
+
+    function updateInstallButtons(visible) {
+      installButtons.forEach((button) => {
+        if (button) button.hidden = !visible;
+      });
+    }
+
+    function fillForm(form, item) {
+      Object.entries(item).forEach(([key, value]) => {
+        const field = form.elements.namedItem(key);
+        if (field) field.value = value ?? "";
+      });
+    }
+
+    function clearEditState(section) {
+      const form = forms[section];
+      form.reset();
+      const idField = form.elements.namedItem("id");
+      if (idField) idField.value = "";
+      const button = document.getElementById(`${section}CancelEdit`);
+      if (button) button.hidden = true;
+    }
+
+    function beginEdit(section, item) {
+      setActive(section);
+      const form = forms[section];
+      fillForm(form, item);
+      form.elements.namedItem("id").value = item.id;
+      const button = document.getElementById(`${section}CancelEdit`);
+      if (button) button.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteEntry(section, id) {
+      if (!confirm("Delete this entry?")) return;
+      await apiRequest(`${routes[section]}/${id}`, "DELETE", {});
+      await loadAll();
+    }
+
+    function renderDashboard(dashboard) {
+      document.getElementById("countWeekly").textContent = dashboard.counts.weekly;
+      document.getElementById("countIntimacy").textContent = dashboard.counts.intimacy;
+      document.getElementById("countDates").textContent = dashboard.counts.dates;
+      document.getElementById("countFuture").textContent = dashboard.counts.future;
+
+      const feed = document.getElementById("recentFeed");
+      if (!dashboard.recent.length) {
+        feed.innerHTML = '<div class="entry"><small>No activity yet.</small></div>';
+        return;
+      }
+      feed.innerHTML = dashboard.recent.map((item) => `
+        <div class="entry">
+          <strong>${escapeHtml(item.section)}</strong>
+          <div>${escapeHtml(item.label)}</div>
+          <small>${escapeHtml(item.created_at)}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderFeed(targetId, rows, formatter) {
+      const target = document.getElementById(targetId);
+      if (!rows.length) {
+        target.innerHTML = '<div class="entry"><small>Nothing here yet.</small></div>';
+        return;
+      }
+      target.innerHTML = rows.map(formatter).join("");
+    }
+
+    function renderAllFeeds() {
+      renderFeed("weeklyFeed", state.weekly, (item) => `
+        <div class="entry">
+          <strong>${escapeHtml(item.week_of)}</strong>
+          <div><small>J best:</small> ${escapeHtml(item.j_best_part)}</div>
+          <div><small>A best:</small> ${escapeHtml(item.a_best_part)}</div>
+          <div><small>Shared notes:</small> ${escapeHtml(item.shared_notes)}</div>
+          <div class="entry-actions">
+            <button class="button" type="button" onclick="window.beginEdit('weekly', ${item.id})">Edit</button>
+            <button class="button" type="button" onclick="window.deleteEntry('weekly', ${item.id})">Delete</button>
+          </div>
+        </div>
+      `);
+      renderFeed("intimacyFeed", state.intimacy, (item) => `
+        <div class="entry">
+          <strong>${escapeHtml(item.category)}</strong>
+          <div><small>J:</small> ${escapeHtml(item.j_idea)} <small>(${escapeHtml(item.j_preference)})</small></div>
+          <div><small>A:</small> ${escapeHtml(item.a_idea)} <small>(${escapeHtml(item.a_preference)})</small></div>
+          <div><small>Notes:</small> ${escapeHtml(item.shared_notes)}</div>
+          <div class="entry-actions">
+            <button class="button" type="button" onclick="window.beginEdit('intimacy', ${item.id})">Edit</button>
+            <button class="button" type="button" onclick="window.deleteEntry('intimacy', ${item.id})">Delete</button>
+          </div>
+        </div>
+      `);
+      renderFeed("datesFeed", state.dates, (item) => `
+        <div class="entry">
+          <strong>${escapeHtml(item.date_idea)}</strong>
+          <div><small>Vibe:</small> ${escapeHtml(item.vibe)} <small> | Status:</small> ${escapeHtml(item.status)} <small> | Rating:</small> ${escapeHtml(item.rating)}</div>
+          <div><small>Again?</small> ${escapeHtml(item.do_again)}</div>
+          <div><small>Notes:</small> ${escapeHtml(item.notes)}</div>
+          <div class="entry-actions">
+            <button class="button" type="button" onclick="window.beginEdit('dates', ${item.id})">Edit</button>
+            <button class="button" type="button" onclick="window.deleteEntry('dates', ${item.id})">Delete</button>
+          </div>
+        </div>
+      `);
+      renderFeed("futureFeed", state.future, (item) => `
+        <div class="entry">
+          <strong>${escapeHtml(item.topic_goal)}</strong>
+          <div><small>Type:</small> ${escapeHtml(item.plan_type)} <small> | Status:</small> ${escapeHtml(item.status)}</div>
+          <div><small>J:</small> ${escapeHtml(item.j_notes)} <small> | A:</small> ${escapeHtml(item.a_notes)}</div>
+          <div><small>Next step:</small> ${escapeHtml(item.next_step)}</div>
+          <div><small>Progress:</small> ${escapeHtml(item.progress_notes)}</div>
+          <div class="entry-actions">
+            <button class="button" type="button" onclick="window.beginEdit('future', ${item.id})">Edit</button>
+            <button class="button" type="button" onclick="window.deleteEntry('future', ${item.id})">Delete</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function loadAll() {
+      const [dashboard, weekly, intimacy, dates, future] = await Promise.all([
+        apiGet("/api/dashboard"),
+        apiGet(routes.weekly),
+        apiGet(routes.intimacy),
+        apiGet(routes.dates),
+        apiGet(routes.future)
+      ]);
+      renderDashboard(dashboard);
+      state.weekly = weekly;
+      state.intimacy = intimacy;
+      state.dates = dates;
+      state.future = future;
+      renderAllFeeds();
+    }
+
+    async function handleSubmit(formId, route, errorId) {
+      const form = document.getElementById(formId);
+      const error = document.getElementById(errorId);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        error.textContent = "";
+        const payload = Object.fromEntries(new FormData(form).entries());
+        const id = payload.id;
+        delete payload.id;
+        try {
+          await apiRequest(id ? `${route}/${id}` : route, id ? "PUT" : "POST", payload);
+          clearEditState(formId.replace("Form", ""));
+          await loadAll();
+        } catch (err) {
+          if (err.message === "UNAUTHORIZED") {
+            setAuthOverlay(true);
+            return;
+          }
+          error.textContent = err.message;
+        }
+      });
+    }
+
+    document.getElementById("refreshButton").addEventListener("click", loadAll);
+    document.getElementById("exportButton").addEventListener("click", async () => {
+      const payload = await apiRequest("/api/export", "POST", {});
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "relationship-app-backup.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await apiRequest("/auth/logout", "POST", {});
+      setAuthOverlay(true);
+    });
+
+    installButtons.forEach((button) => {
+      if (!button) return;
+      button.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        updateInstallButtons(false);
+      });
+    });
+
+    Object.keys(forms).forEach((section) => {
+      const cancel = document.getElementById(`${section}CancelEdit`);
+      if (cancel) cancel.addEventListener("click", () => clearEditState(section));
+    });
+
+    window.beginEdit = (section, id) => {
+      const item = state[section].find((entry) => entry.id === id);
+      if (item) beginEdit(section, item);
+    };
+    window.deleteEntry = (section, id) => {
+      deleteEntry(section, id).catch((error) => {
+        if (error.message === "UNAUTHORIZED") setAuthOverlay(true);
+      });
+    };
+
+    handleSubmit("weeklyForm", routes.weekly, "weeklyError");
+    handleSubmit("intimacyForm", routes.intimacy, "intimacyError");
+    handleSubmit("datesForm", routes.dates, "datesError");
+    handleSubmit("futureForm", routes.future, "futureError");
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+      try {
+        await apiRequest("/auth/login", "POST", payload);
+        setAuthOverlay(false);
+        event.currentTarget.reset();
+        await loadAll();
+      } catch (error) {
+        document.getElementById("authError").textContent =
+          error.message === "UNAUTHORIZED" ? "Wrong password" : error.message;
+      }
+    });
+
+    async function boot() {
+      try {
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("/sw.js");
+        }
+        const auth = await apiGet("/auth/status");
+        if (!auth.authenticated) {
+          setAuthOverlay(true);
+          return;
+        }
+        setAuthOverlay(false);
+        await loadAll();
+      } catch (error) {
+        document.getElementById("recentFeed").innerHTML = `<div class="entry"><small>${escapeHtml(error.message)}</small></div>`;
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      updateInstallButtons(true);
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButtons(false);
+    });
+
+    boot();
+  </script>
+</body>
+</html>
