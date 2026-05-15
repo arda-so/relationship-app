@@ -59,6 +59,7 @@ SECTIONS = {
             "a_preference",
             "shared_notes",
             "last_updated",
+            "heat_tier",
         ],
         "required": {},
     },
@@ -108,6 +109,7 @@ SECTIONS = {
             "description",
             "j_response",
             "a_response",
+            "heat_tier",
         ],
         "required": {0: "Category is required", 1: "Label is required"},
     },
@@ -121,6 +123,21 @@ SECTIONS = {
             "inspiration_link",
         ],
         "required": {0: "Author is required", 1: "Title is required", 3: "Entry text is required"},
+    },
+    "intimacy_log": {
+        "table": "intimacy_log",
+        "fields": [
+            "log_date",
+            "activity_type",
+            "duration_minutes",
+            "mood_before",
+            "mood_after",
+            "location",
+            "notes",
+            "logged_by",
+            "shared",
+        ],
+        "required": {0: "Date is required", 1: "Activity type is required"},
     },
     "daily": {
         "table": "daily_feedback",
@@ -606,6 +623,72 @@ def postgres_schema() -> list[str]:
             status TEXT NOT NULL DEFAULT 'active'
         )
         """,
+        # ── Scene Play overhaul: reactions, sin meter, typing ──
+        "ALTER TABLE ad_scene_msgs ADD COLUMN IF NOT EXISTS reactions TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE ad_scenes ADD COLUMN IF NOT EXISTS sin_meter INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE ad_scenes ADD COLUMN IF NOT EXISTS typing_j TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE ad_scenes ADD COLUMN IF NOT EXISTS typing_a TEXT NOT NULL DEFAULT ''",
+        # ── Tonight's Vibe ──
+        """
+        CREATE TABLE IF NOT EXISTS tonight_vibe (
+            id SERIAL PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            vibe_date TEXT NOT NULL,
+            j_vibe TEXT NOT NULL DEFAULT '',
+            a_vibe TEXT NOT NULL DEFAULT '',
+            j_set_at TEXT NOT NULL DEFAULT '',
+            a_set_at TEXT NOT NULL DEFAULT ''
+        )
+        """,
+        # ── Heat tier on intimacy & desire matcher ──
+        "ALTER TABLE intimacy_entries ADD COLUMN IF NOT EXISTS heat_tier TEXT NOT NULL DEFAULT '2'",
+        "ALTER TABLE desire_responses ADD COLUMN IF NOT EXISTS heat_tier TEXT NOT NULL DEFAULT '2'",
+        # ── Intimacy Log (tracker + calendar) ──
+        """
+        CREATE TABLE IF NOT EXISTS intimacy_log (
+            id SERIAL PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            log_date TEXT NOT NULL,
+            activity_type TEXT NOT NULL,
+            duration_minutes TEXT NOT NULL DEFAULT '',
+            mood_before TEXT NOT NULL DEFAULT '',
+            mood_after TEXT NOT NULL DEFAULT '',
+            location TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            logged_by TEXT NOT NULL DEFAULT '',
+            shared TEXT NOT NULL DEFAULT 'true'
+        )
+        """,
+        # ── Dares + Points ──
+        """
+        CREATE TABLE IF NOT EXISTS dare_entries (
+            id SERIAL PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            from_person TEXT NOT NULL,
+            to_person TEXT NOT NULL,
+            dare_text TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT 'flirt',
+            difficulty TEXT NOT NULL DEFAULT 'easy',
+            points TEXT NOT NULL DEFAULT '10',
+            status TEXT NOT NULL DEFAULT 'pending',
+            accepted_at TEXT NOT NULL DEFAULT '',
+            completed_at TEXT NOT NULL DEFAULT '',
+            declined_at TEXT NOT NULL DEFAULT '',
+            proof_note TEXT NOT NULL DEFAULT ''
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS dare_rewards (
+            id SERIAL PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL DEFAULT '',
+            points_cost TEXT NOT NULL DEFAULT '50',
+            created_by TEXT NOT NULL,
+            redeemed_by TEXT NOT NULL DEFAULT '',
+            redeemed_at TEXT NOT NULL DEFAULT ''
+        )
+        """,
     ]
 
 
@@ -954,6 +1037,221 @@ def mood_sync_history(limit: int = 14) -> list[dict]:
             return list(cur.fetchall())
 
 
+# ── Tonight's Vibe ──
+
+def vibe_today() -> dict | None:
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM tonight_vibe WHERE vibe_date = %s", [today])
+            return cur.fetchone()
+
+
+def vibe_set(person: str, level: str) -> dict:
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    col_vibe = "j_vibe" if person == "J" else "a_vibe"
+    col_time = "j_set_at" if person == "J" else "a_set_at"
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM tonight_vibe WHERE vibe_date = %s", [today])
+            row = cur.fetchone()
+            if row:
+                cur.execute(
+                    f"UPDATE tonight_vibe SET {col_vibe} = %s, {col_time} = %s WHERE id = %s",
+                    [level, now_iso(), row["id"]],
+                )
+            else:
+                cur.execute(
+                    f"INSERT INTO tonight_vibe (created_at, vibe_date, {col_vibe}, {col_time}) "
+                    "VALUES (%s, %s, %s, %s)",
+                    [now_iso(), today, level, now_iso()],
+                )
+        conn.commit()
+    return vibe_today() or {}
+
+
+def vibe_history(limit: int = 7) -> list[dict]:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT * FROM tonight_vibe ORDER BY vibe_date DESC LIMIT %s", [limit]
+            )
+            return list(cur.fetchall())
+
+
+# ── Intimacy Log (tracker + calendar) ──
+
+def intimacy_log_stats() -> dict:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) as total FROM intimacy_log")
+            total = cur.fetchone()["total"]
+            cur.execute(
+                "SELECT activity_type, COUNT(*) as cnt FROM intimacy_log "
+                "GROUP BY activity_type ORDER BY cnt DESC"
+            )
+            by_type = {r["activity_type"]: r["cnt"] for r in cur.fetchall()}
+            cur.execute(
+                "SELECT EXTRACT(DOW FROM TO_DATE(log_date, 'YYYY-MM-DD'))::int as dow, COUNT(*) as cnt "
+                "FROM intimacy_log WHERE log_date ~ '^[0-9]{4}-' "
+                "GROUP BY dow ORDER BY dow"
+            )
+            by_dow = {r["dow"]: r["cnt"] for r in cur.fetchall()}
+            cur.execute(
+                "SELECT AVG(NULLIF(duration_minutes, '')::int) as avg_dur "
+                "FROM intimacy_log WHERE duration_minutes != ''"
+            )
+            avg_row = cur.fetchone()
+            avg_dur = int(avg_row["avg_dur"]) if avg_row and avg_row["avg_dur"] else 0
+            cur.execute(
+                "SELECT DISTINCT activity_type FROM intimacy_log"
+            )
+            unique_types = len(list(cur.fetchall()))
+            return {
+                "total": total,
+                "by_type": by_type,
+                "by_dow": by_dow,
+                "avg_duration": avg_dur,
+                "unique_types": unique_types,
+                "adventurous_score": min(100, int(unique_types / 8 * 100)),
+            }
+
+
+def intimacy_log_calendar(month_key: str) -> list[dict]:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT log_date, activity_type FROM intimacy_log "
+                "WHERE log_date LIKE %s ORDER BY log_date",
+                [month_key + "%"],
+            )
+            return list(cur.fetchall())
+
+
+# ── Dares + Points ──
+
+DARE_POINTS = {"easy": "10", "medium": "25", "hard": "50", "extreme": "100"}
+
+
+def dare_list() -> list[dict]:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM dare_entries ORDER BY id DESC")
+            return list(cur.fetchall())
+
+
+def dare_pending(person: str) -> list[dict]:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT * FROM dare_entries WHERE to_person = %s AND status = 'pending' ORDER BY id DESC",
+                [person],
+            )
+            return list(cur.fetchall())
+
+
+def dare_create(data: dict) -> int:
+    difficulty = data.get("difficulty", "easy")
+    points = DARE_POINTS.get(difficulty, "10")
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO dare_entries (created_at, from_person, to_person, dare_text, category, difficulty, points) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
+                [now_iso(), data["from_person"], data["to_person"], data["dare_text"],
+                 data.get("category", "flirt"), difficulty, points],
+            )
+            new_id = cur.fetchone()["id"]
+        conn.commit()
+        return new_id
+
+
+def dare_update_status(dare_id: int, new_status: str, proof: str = "") -> bool:
+    ts_col = {"accepted": "accepted_at", "completed": "completed_at", "declined": "declined_at"}.get(new_status)
+    if not ts_col:
+        return False
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            sets = [f"status = %s", f"{ts_col} = %s"]
+            vals = [new_status, now_iso()]
+            if proof:
+                sets.append("proof_note = %s")
+                vals.append(proof)
+            vals.append(dare_id)
+            cur.execute(f"UPDATE dare_entries SET {', '.join(sets)} WHERE id = %s", vals)
+            changed = cur.rowcount > 0
+        conn.commit()
+        return changed
+
+
+def dare_points_calc() -> dict:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            j_earned = 0
+            a_earned = 0
+            cur.execute(
+                "SELECT to_person, SUM(points::int) as total FROM dare_entries "
+                "WHERE status = 'completed' GROUP BY to_person"
+            )
+            for r in cur.fetchall():
+                if r["to_person"] == "J":
+                    j_earned = r["total"]
+                else:
+                    a_earned = r["total"]
+            j_spent = 0
+            a_spent = 0
+            cur.execute(
+                "SELECT redeemed_by, SUM(points_cost::int) as total FROM dare_rewards "
+                "WHERE redeemed_by != '' GROUP BY redeemed_by"
+            )
+            for r in cur.fetchall():
+                if r["redeemed_by"] == "J":
+                    j_spent = r["total"]
+                else:
+                    a_spent = r["total"]
+            return {"j_points": j_earned - j_spent, "a_points": a_earned - a_spent}
+
+
+def dare_rewards_list() -> list[dict]:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM dare_rewards ORDER BY id DESC")
+            return list(cur.fetchall())
+
+
+def dare_reward_create(data: dict) -> int:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO dare_rewards (created_at, title, description, points_cost, created_by) "
+                "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+                [now_iso(), data["title"], data.get("description", ""),
+                 data.get("points_cost", "50"), data["created_by"]],
+            )
+            new_id = cur.fetchone()["id"]
+        conn.commit()
+        return new_id
+
+
+def dare_reward_redeem(reward_id: int, person: str) -> bool:
+    points = dare_points_calc()
+    my_points = points["j_points"] if person == "J" else points["a_points"]
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM dare_rewards WHERE id = %s", [reward_id])
+            reward = cur.fetchone()
+            if not reward or reward["redeemed_by"]:
+                return False
+            if my_points < int(reward["points_cost"]):
+                return False
+            cur.execute(
+                "UPDATE dare_rewards SET redeemed_by = %s, redeemed_at = %s WHERE id = %s",
+                [person, now_iso(), reward_id],
+            )
+        conn.commit()
+        return True
+
+
 def compliment_jar_add(from_person: str, to_person: str, message: str) -> int:
     with db_connection() as conn:
         with conn.cursor() as cur:
@@ -1280,14 +1578,19 @@ def ad_scene_msgs(scene_id: int) -> list:
             return [dict(r) for r in cur.fetchall()]
 
 def ad_scene_msg_create(scene_id: int, data: dict) -> int:
+    msg_type = data.get("msg_type", "dialogue")
     with db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 "INSERT INTO ad_scene_msgs (scene_id, created_at, from_person, message, msg_type, is_system) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
-                [scene_id, now_iso(), data["from_person"], data["message"], data.get("msg_type","dialogue"), data.get("is_system", False)]
+                [scene_id, now_iso(), data["from_person"], data["message"], msg_type, data.get("is_system", False)]
             )
             new_id = cur.fetchone()["id"]
             cur.execute("UPDATE ad_scenes SET status = 'active' WHERE id = %s", [scene_id])
+            if msg_type == "confess":
+                cur.execute("UPDATE ad_scenes SET sin_meter = LEAST(sin_meter + 5, 100) WHERE id = %s", [scene_id])
+            elif msg_type == "dialogue" and not data.get("is_system", False):
+                cur.execute("UPDATE ad_scenes SET sin_meter = LEAST(sin_meter + 1, 100) WHERE id = %s", [scene_id])
         conn.commit()
         return new_id
 
@@ -1304,6 +1607,68 @@ def ad_scene_twist(scene_id: int) -> dict:
             cur.execute("UPDATE ad_scenes SET twist_revealed = TRUE WHERE id = %s", [scene_id])
         conn.commit()
         return {"id": scene_id, "twist": True}
+
+def ad_scene_react(msg_id: int, emoji: str) -> dict:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE ad_scene_msgs SET reactions = reactions || %s WHERE id = %s RETURNING scene_id, reactions", [emoji, msg_id])
+            row = cur.fetchone()
+            if row:
+                cur.execute("UPDATE ad_scenes SET sin_meter = LEAST(sin_meter + 3, 100) WHERE id = %s", [row["scene_id"]])
+            conn.commit()
+            return {"id": msg_id, "reactions": row["reactions"] if row else ""}
+
+def ad_scene_typing_update(scene_id: int, person: str) -> None:
+    col = "typing_j" if person == "J" else "typing_a"
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"UPDATE ad_scenes SET {col} = %s WHERE id = %s", [now_iso(), scene_id])
+        conn.commit()
+
+def ad_scene_typing_status(scene_id: int, person: str) -> dict:
+    partner = "A" if person == "J" else "J"
+    col = "typing_a" if person == "J" else "typing_j"
+    char_col = "char_a" if person == "J" else "char_j"
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT {col}, {char_col} FROM ad_scenes WHERE id = %s", [scene_id])
+            row = cur.fetchone()
+    if not row or not row[col]:
+        return {"typing": False, "name": ""}
+    from datetime import timezone as _tz
+    last = datetime.fromisoformat(row[col].replace("Z", "+00:00"))
+    now = datetime.now(_tz.utc)
+    diff = (now - last).total_seconds()
+    return {"typing": diff < 4, "name": row[char_col] if diff < 4 else ""}
+
+def ad_scene_burn(scene_id: int) -> dict:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM ad_scene_msgs WHERE scene_id = %s", [scene_id])
+            cur.execute("DELETE FROM ad_scenes WHERE id = %s", [scene_id])
+        conn.commit()
+        return {"burned": True}
+
+def ad_scene_archive(scene_id: int, title: str) -> dict:
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT * FROM ad_scene_msgs WHERE scene_id = %s ORDER BY created_at ASC", [scene_id])
+            msgs = [dict(r) for r in cur.fetchall()]
+            cur.execute("SELECT * FROM ad_scenes WHERE id = %s", [scene_id])
+            scene = cur.fetchone()
+            if not scene:
+                return {"error": "Scene not found"}
+            import json as _json
+            archive_text = _json.dumps({"scene": dict(scene), "messages": msgs}, default=str)
+            cur.execute(
+                "INSERT INTO fantasy_vault_entries (created_at, created_by, title, theme, entry_text, inspiration_link) VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
+                [now_iso(), scene["started_by"], title or "Scene Archive", "scene_archive", archive_text, ""]
+            )
+            vault_id = cur.fetchone()["id"]
+            cur.execute("DELETE FROM ad_scene_msgs WHERE scene_id = %s", [scene_id])
+            cur.execute("DELETE FROM ad_scenes WHERE id = %s", [scene_id])
+        conn.commit()
+        return {"archived": True, "vault_id": vault_id}
 
 def ad_diary_list() -> list:
     with db_connection() as conn:
@@ -1619,6 +1984,52 @@ class RelationshipHandler(BaseHTTPRequestHandler):
                 return
             self._send_json(HTTPStatus.OK, {"today": mood_sync_today(), "history": mood_sync_history()})
             return
+        if parsed.path == "/api/tonight_vibe":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._send_json(HTTPStatus.OK, {"today": vibe_today(), "history": vibe_history()})
+            return
+        if parsed.path == "/api/intimacy_log/stats":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._send_json(HTTPStatus.OK, intimacy_log_stats())
+            return
+        if parsed.path == "/api/intimacy_log/calendar":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            qs = parse_qs(parsed.query)
+            month_key = qs.get("month", [datetime.utcnow().strftime("%Y-%m")])[0]
+            self._send_json(HTTPStatus.OK, intimacy_log_calendar(month_key))
+            return
+        if parsed.path == "/api/dares":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._send_json(HTTPStatus.OK, dare_list())
+            return
+        if parsed.path == "/api/dares/pending":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            qs = parse_qs(parsed.query)
+            person = qs.get("person", [""])[0]
+            self._send_json(HTTPStatus.OK, dare_pending(person))
+            return
+        if parsed.path == "/api/dares/points":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._send_json(HTTPStatus.OK, dare_points_calc())
+            return
+        if parsed.path == "/api/dare_rewards":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._send_json(HTTPStatus.OK, dare_rewards_list())
+            return
         if parsed.path == "/api/compliment_jar":
             if not self._is_authenticated():
                 self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
@@ -1684,6 +2095,22 @@ class RelationshipHandler(BaseHTTPRequestHandler):
             if not self._is_authenticated(): return self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
             sid = int(parsed.path.split("/")[4])
             self._send_json(HTTPStatus.OK, ad_scene_msgs(sid))
+            return
+        if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/typing"):
+            if not self._is_authenticated(): return self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+            sid = int(parsed.path.split("/")[4])
+            qs = parse_qs(parsed.query)
+            person = qs.get("person", [""])[0]
+            self._send_json(HTTPStatus.OK, ad_scene_typing_status(sid, person))
+            return
+        if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/sinmeter"):
+            if not self._is_authenticated(): return self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+            sid = int(parsed.path.split("/")[4])
+            with db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT sin_meter FROM ad_scenes WHERE id = %s", [sid])
+                    row = cur.fetchone()
+            self._send_json(HTTPStatus.OK, {"sin_meter": row["sin_meter"] if row else 0})
             return
         if parsed.path == "/api/ad/diary":
             if not self._is_authenticated(): return self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
@@ -1942,6 +2369,98 @@ class RelationshipHandler(BaseHTTPRequestHandler):
                 return
             result = mood_sync_tap(person, mood)
             self._send_json(HTTPStatus.OK, result)
+            return
+        if parsed.path == "/api/tonight_vibe/set":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            payload = self._read_json()
+            person = str(payload.get("person", "")).strip()
+            level = str(payload.get("level", "")).strip()
+            if not person or not level:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "person and level required"})
+                return
+            result = vibe_set(person, level)
+            self._send_json(HTTPStatus.OK, result)
+            return
+        # ── Dares POST routes ──
+        if parsed.path == "/api/dares":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            payload = self._read_json()
+            if not payload.get("from_person") or not payload.get("dare_text"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "from_person and dare_text required"})
+                return
+            new_id = dare_create(payload)
+            self._send_json(HTTPStatus.OK, {"id": new_id})
+            return
+        if parsed.path.startswith("/api/dares/") and parsed.path.endswith("/accept"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            dare_id = int(parsed.path.split("/")[3])
+            dare_update_status(dare_id, "accepted")
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+        if parsed.path.startswith("/api/dares/") and parsed.path.endswith("/complete"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            dare_id = int(parsed.path.split("/")[3])
+            payload = self._read_json()
+            dare_update_status(dare_id, "completed", payload.get("proof_note", ""))
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+        if parsed.path.startswith("/api/dares/") and parsed.path.endswith("/decline"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            dare_id = int(parsed.path.split("/")[3])
+            dare_update_status(dare_id, "declined")
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+        if parsed.path.startswith("/api/dares/") and parsed.path.endswith("/delete"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            dare_id = int(parsed.path.split("/")[3])
+            with db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("DELETE FROM dare_entries WHERE id = %s AND status = 'pending'", [dare_id])
+                conn.commit()
+            self._send_json(HTTPStatus.OK, {"ok": True})
+            return
+        if parsed.path == "/api/dare_rewards":
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            payload = self._read_json()
+            if not payload.get("title") or not payload.get("created_by"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "title and created_by required"})
+                return
+            new_id = dare_reward_create(payload)
+            self._send_json(HTTPStatus.OK, {"id": new_id})
+            return
+        if parsed.path.startswith("/api/dare_rewards/") and parsed.path.endswith("/redeem"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            reward_id = int(parsed.path.split("/")[3])
+            payload = self._read_json()
+            ok = dare_reward_redeem(reward_id, payload.get("person", ""))
+            self._send_json(HTTPStatus.OK, {"ok": ok})
+            return
+        if parsed.path.startswith("/api/dare_rewards/") and parsed.path.endswith("/delete"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            reward_id = int(parsed.path.split("/")[3])
+            with db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("DELETE FROM dare_rewards WHERE id = %s AND redeemed_by = ''", [reward_id])
+                conn.commit()
+            self._send_json(HTTPStatus.OK, {"ok": True})
             return
         if parsed.path == "/api/compliment_jar":
             if not self._is_authenticated():
@@ -2209,20 +2728,7 @@ class RelationshipHandler(BaseHTTPRequestHandler):
             countdown_delete(cid)
             self._send_json(HTTPStatus.OK, {"deleted": cid})
             return
-        if parsed.path.startswith("/api/") and parsed.path.endswith("/delete"):
-            if not self._is_authenticated():
-                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
-                return
-            self._handle_delete_via_post(parsed.path)
-            return
-        if parsed.path.startswith("/api/"):
-            if not self._is_authenticated():
-                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
-                return
-            self._handle_create(parsed.path)
-            return
-
-        # ── After Dark POST routes ──
+        # ── After Dark POST routes (must be before generic /api/ catch-all) ──
         if parsed.path.startswith("/api/ad/"):
             if not self._is_authenticated():
                 self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
@@ -2242,6 +2748,24 @@ class RelationshipHandler(BaseHTTPRequestHandler):
             if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/twist"):
                 sid = int(parsed.path.split("/")[4])
                 self._send_json(HTTPStatus.OK, ad_scene_twist(sid))
+                return
+            if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/typing"):
+                sid = int(parsed.path.split("/")[4])
+                ad_scene_typing_update(sid, payload.get("person", ""))
+                self._send_json(HTTPStatus.OK, {"ok": True})
+                return
+            if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/react"):
+                # /api/ad/scenes/{scene_id}/react  with msg_id in payload
+                mid = int(payload["msg_id"])
+                self._send_json(HTTPStatus.OK, ad_scene_react(mid, payload.get("emoji", "")))
+                return
+            if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/burn"):
+                sid = int(parsed.path.split("/")[4])
+                self._send_json(HTTPStatus.OK, ad_scene_burn(sid))
+                return
+            if parsed.path.startswith("/api/ad/scenes/") and parsed.path.endswith("/archive"):
+                sid = int(parsed.path.split("/")[4])
+                self._send_json(HTTPStatus.OK, ad_scene_archive(sid, payload.get("title", "")))
                 return
             if parsed.path == "/api/ad/diary":
                 self._send_json(HTTPStatus.CREATED, {"id": ad_diary_create(payload)})
@@ -2292,6 +2816,19 @@ class RelationshipHandler(BaseHTTPRequestHandler):
             if parsed.path == "/api/ad/admirer/drops":
                 self._send_json(HTTPStatus.CREATED, ad_admirer_drop(payload))
                 return
+
+        if parsed.path.startswith("/api/") and parsed.path.endswith("/delete"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._handle_delete_via_post(parsed.path)
+            return
+        if parsed.path.startswith("/api/"):
+            if not self._is_authenticated():
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Unauthorized"})
+                return
+            self._handle_create(parsed.path)
+            return
 
         self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
 

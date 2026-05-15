@@ -19,7 +19,7 @@
       --card: rgba(255,255,255,0.04); --card-hover: rgba(255,255,255,0.07);
       --input-bg: rgba(255,255,255,0.06); --input-focus: rgba(255,255,255,0.10);
       --border: rgba(255,255,255,0.07); --border-focus: rgba(232,121,149,0.45);
-      --ink: #f0edf6; --soft: rgba(240,237,246,0.5); --muted: rgba(240,237,246,0.42);
+      --ink: #f0edf6; --fg: #f0edf6; --soft: rgba(240,237,246,0.5); --muted: rgba(240,237,246,0.42);
       --rose: #e87995; --rose-soft: rgba(232,121,149,0.13); --rose-glow: rgba(232,121,149,0.25);
       --gold: #f0c27f; --gold-soft: rgba(240,194,127,0.12);
       --green: #7dd3a8; --green-soft: rgba(125,211,168,0.12); --mint: #7dd3a8;
@@ -1343,7 +1343,7 @@
       --card: rgba(0,0,0,0.03); --card-hover: rgba(0,0,0,0.06);
       --input-bg: rgba(0,0,0,0.04); --input-focus: rgba(0,0,0,0.07);
       --border: rgba(0,0,0,0.08); --border-focus: rgba(232,121,149,0.5);
-      --ink: #1a1a2e; --soft: rgba(26,26,46,0.65); --muted: rgba(26,26,46,0.4);
+      --ink: #1a1a2e; --fg: #1a1a2e; --soft: rgba(26,26,46,0.65); --muted: rgba(26,26,46,0.4);
       --rose: #d4567a; --rose-soft: rgba(212,86,122,0.1); --rose-glow: rgba(212,86,122,0.2);
       --gold: #c49a4a; --gold-soft: rgba(196,154,74,0.1);
       --green: #3a9d6e; --green-soft: rgba(58,157,110,0.1);
@@ -1549,19 +1549,236 @@
 
     /* ── Games Toggle ── */
     .games-toggle-bar {
-      display: flex; gap: 4px; padding: 4px; margin-bottom: 16px;
-      background: rgba(255,255,255,0.04); border-radius: 16px; border: 1px solid var(--border);
+      display: flex; gap: 3px; padding: 3px; margin-bottom: 16px;
+      background: rgba(255,255,255,0.04); border-radius: 14px; border: 1px solid var(--border);
     }
     .games-toggle-btn {
-      flex: 1; padding: 12px 8px; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+      flex: 1; padding: 10px 4px; border-radius: 11px; font-size: 0.78rem; font-weight: 600;
       background: transparent; border: none; color: var(--muted); cursor: pointer;
-      transition: all 0.2s; position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s; position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; white-space: nowrap;
+    }
+    .games-toggle-btn .gtb-icon { font-size: 1.1rem; line-height: 1; }
+    .games-toggle-btn .gtb-label { font-size: 0.7rem; font-weight: 600; }
+    .games-toggle-btn .gtb-badge {
+      position: absolute; top: 2px; right: 6px;
+      min-width: 16px; height: 16px; border-radius: 99px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.55rem; font-weight: 700; padding: 0 4px;
     }
     .games-toggle-btn.active { color: var(--fg); }
     .games-toggle-btn.spicy-active { background: linear-gradient(135deg, rgba(232,121,149,0.12), rgba(232,121,149,0.04)); }
     .games-toggle-btn.playdate-active { background: linear-gradient(135deg, rgba(184,169,212,0.12), rgba(184,169,212,0.04)); }
     .games-toggle-btn.afterdark-active { background: linear-gradient(135deg, rgba(120,40,180,0.15), rgba(80,20,120,0.08)); color: #c084fc; }
+    .games-toggle-btn.dares-active { background: linear-gradient(135deg, rgba(255,183,77,0.15), rgba(255,152,0,0.06)); color: #ffb74d; }
     html.light .games-toggle-bar { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+
+    /* ── Tonight's Vibe Widget ── */
+    .vibe-widget { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); }
+    .vibe-track { display: flex; gap: 0; border-radius: 14px; overflow: hidden; margin: 12px 0 8px; height: 52px; }
+    .vibe-seg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.25s; position: relative; border: 2px solid transparent; }
+    .vibe-seg:first-child { border-radius: 12px 0 0 12px; }
+    .vibe-seg:last-child { border-radius: 0 12px 12px 0; }
+    .vibe-seg-label { font-size: 0.58rem; font-weight: 600; letter-spacing: 0.02em; opacity: 0.8; }
+    .vibe-seg.mine { border-color: rgba(255,255,255,0.5); box-shadow: inset 0 0 12px rgba(255,255,255,0.15); }
+    .vibe-seg.partner { border-color: rgba(255,255,255,0.3); box-shadow: inset 0 0 8px rgba(255,255,255,0.08); }
+    .vibe-seg.mine.partner { border-color: rgba(255,255,255,0.6); box-shadow: inset 0 0 16px rgba(255,255,255,0.2); }
+    .vibe-seg .vibe-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.35); margin-bottom: 3px; transition: all 0.25s; }
+    .vibe-seg.mine .vibe-dot, .vibe-seg.partner .vibe-dot { width: 10px; height: 10px; background: rgba(255,255,255,0.9); box-shadow: 0 0 8px rgba(255,255,255,0.4); }
+    .vibe-indicator { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 0.62rem; font-weight: 600; }
+    .vibe-indicator-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* ── Intimacy Tabs ── */
+    .intim-tabs { display: flex; gap: 0; padding: 3px; margin-bottom: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid var(--border); }
+    .intim-tab { flex: 1; padding: 9px 4px; border-radius: 9px; font-size: 0.78rem; font-weight: 600; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: all 0.25s; text-align: center; letter-spacing: 0.01em; }
+    .intim-tab.active { color: var(--fg); background: rgba(232,121,149,0.1); }
+    html.light .intim-tabs { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+    html.light .intim-tab.active { background: rgba(232,121,149,0.08); }
+
+    /* ── Intimacy Calendar ── */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 12px; }
+    .cal-header { font-size: 0.6rem; text-align: center; color: var(--muted); font-weight: 600; padding: 4px 0; }
+    .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.72rem; color: var(--fg); cursor: pointer; position: relative; background: rgba(255,255,255,0.02); }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.today { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .cal-day.has-entry { background: rgba(232,121,149,0.15); }
+    .cal-day.has-entry::after { content: ''; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+    html.light .cal-day { background: rgba(0,0,0,0.02); }
+    html.light .cal-day.has-entry { background: rgba(232,121,149,0.1); }
+
+    /* ── Intimacy Stats ── */
+    .stat-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .stat-bar-label { font-size: 0.72rem; min-width: 80px; color: var(--fg); font-weight: 500; }
+    .stat-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, rgba(232,121,149,0.6), rgba(232,121,149,0.9)); transition: width 0.5s ease-out; }
+    .stat-bar-val { font-size: 0.68rem; color: var(--muted); min-width: 24px; text-align: right; font-weight: 600; }
+    html.light .stat-bar-track { background: rgba(0,0,0,0.06); }
+    html.light .stat-bar-fill { background: linear-gradient(90deg, rgba(232,121,149,0.4), rgba(232,121,149,0.7)); }
+
+    /* ── Activity Emoji Picker ── */
+    .act-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    .act-btn { padding: 10px 4px; border-radius: 12px; border: 1.5px solid var(--border); background-color: var(--bg2); cursor: pointer; text-align: center; transition: all 0.2s; -webkit-appearance: none; appearance: none; }
+    .act-btn:active { transform: scale(0.95); }
+    .act-btn.selected { border-color: var(--accent); background: rgba(232,121,149,0.1); box-shadow: 0 0 12px rgba(232,121,149,0.08); }
+    .act-btn-emoji { font-size: 1.3rem; }
+    .act-btn-label { font-size: 0.58rem; color: var(--muted); margin-top: 2px; font-weight: 500; }
+    .act-btn.selected .act-btn-label { color: var(--accent); }
+    html.light .act-btn { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.08); }
+    html.light .act-btn.selected { background: rgba(232,121,149,0.06); }
+
+    /* ── Dares ── */
+    .dare-points-bar { display: flex; gap: 0; margin-bottom: 16px; background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+    .dare-points-item { flex: 1; text-align: center; padding: 14px 8px; }
+    .dare-points-item:first-child { border-right: 1px solid var(--border); }
+    .dare-points-val { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+    .dare-points-label { font-size: 0.62rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .dare-sub-tabs { display: flex; gap: 0; padding: 3px; margin-bottom: 14px; background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid var(--border); }
+    .dare-sub-tab { flex: 1; padding: 8px 4px; border-radius: 9px; font-size: 0.72rem; font-weight: 600; background: transparent; border: none; color: var(--muted); cursor: pointer; transition: all 0.25s; text-align: center; }
+    .dare-sub-tab.active { color: var(--fg); background: rgba(255,183,77,0.1); }
+    html.light .dare-sub-tabs { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); }
+    html.light .dare-sub-tab.active { background: rgba(255,183,77,0.08); }
+
+    .dare-card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 10px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+    .dare-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+    .dare-card.dare-pending::before { background: linear-gradient(to bottom, #ffb74d, rgba(255,183,77,0.2)); }
+    .dare-card.dare-progress::before { background: linear-gradient(to bottom, #81c784, rgba(129,199,132,0.2)); }
+    .dare-card.dare-done::before { background: linear-gradient(to bottom, var(--accent), rgba(232,121,149,0.2)); }
+    .dare-card.dare-sent::before { background: linear-gradient(to bottom, var(--muted), rgba(128,128,128,0.1)); }
+    .dare-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dare-cat-pill { font-size: 0.6rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .dare-pts-pill { font-size: 0.6rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(255,183,77,0.1); color: #ffb74d; }
+    .dare-text { font-size: 0.9rem; line-height: 1.5; color: var(--fg); font-weight: 500; }
+    .dare-from { font-size: 0.65rem; color: var(--muted); margin-top: 8px; }
+    .dare-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .dare-action-btn { flex: 1; padding: 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .dare-action-btn:active { transform: scale(0.97); }
+    .dare-accept { background: rgba(76,175,80,0.12); color: #81c784; }
+    .dare-decline { background: rgba(255,255,255,0.04); color: var(--muted); }
+    .dare-complete { background: rgba(255,183,77,0.12); color: #ffb74d; }
+    html.light .dare-decline { background: rgba(0,0,0,0.04); }
+
+    /* ── Dare Form Bottom Sheet ── */
+    .dare-sheet { width:100%; max-width:480px; margin:0 auto; background:var(--card); border-radius:24px 24px 0 0; padding:20px 18px 24px; border-top:1px solid var(--border); max-height:85vh; overflow-y:auto; }
+    .dare-sheet-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 14px; }
+    .dare-sheet-title { font-size:1.05rem; font-weight:800; color:var(--fg); text-align:center; margin-bottom:16px; letter-spacing:-0.01em; }
+    .dare-sheet-label { font-size:0.7rem; font-weight:600; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.04em; }
+    .dare-picks-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:12px; margin-bottom:14px; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; }
+    .dare-pick-btn { flex-shrink:0; width:140px; padding:14px 12px; border-radius:14px; border:1.5px solid var(--border); background:var(--bg); color:var(--fg); font-size:0.78rem; cursor:pointer; text-align:center; white-space:normal; line-height:1.4; font-weight:500; transition:all 0.2s; -webkit-appearance:none; appearance:none; scroll-snap-align:start; }
+    .dare-pick-btn:active { transform:scale(0.96); }
+    .dare-pick-btn.picked { border-color:#ffb74d; background:rgba(255,183,77,0.08); color:#ffb74d; }
+    .dare-own-input { width:100%; background:var(--bg); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px; color:var(--fg); font-size:0.85rem; resize:none; margin-bottom:14px; -webkit-appearance:none; appearance:none; font-family:inherit; line-height:1.45; }
+    .dare-own-input::placeholder { color:var(--muted); }
+    .dare-own-input:focus { border-color:rgba(255,183,77,0.4); outline:none; }
+    .dare-sel-row { display:flex; gap:10px; margin-bottom:16px; }
+    .dare-sel-group { flex:1; }
+    .dare-sel-grid { display:flex; gap:5px; }
+    .dare-sel-btn { flex:1; padding:10px 2px; border-radius:12px; border:1.5px solid var(--border); background:var(--bg); cursor:pointer; text-align:center; transition:all 0.2s; -webkit-appearance:none; appearance:none; }
+    .dare-sel-btn:active { transform:scale(0.95); }
+    .dare-sel-btn.picked { border-color:#ffb74d; background:rgba(255,183,77,0.08); }
+    .dare-sel-emoji { font-size:1rem; display:block; }
+    .dare-sel-label { font-size:0.58rem; font-weight:700; margin-top:3px; color:var(--muted); display:block; }
+    .dare-sel-btn.picked .dare-sel-label { color:#ffb74d; }
+    .dare-send-btn { width:100%; padding:14px; border-radius:16px; border:none; font-size:0.9rem; font-weight:800; cursor:pointer; background:linear-gradient(135deg, #ffb74d, #ff9800); color:#1a1a2e; transition:all 0.2s; letter-spacing:0.01em; }
+    .dare-send-btn:active { transform:scale(0.97); opacity:0.9; }
+    .dare-cancel-btn { width:100%; padding:10px; margin-top:6px; background:none; border:none; color:var(--muted); font-size:0.78rem; cursor:pointer; font-weight:500; }
+    html.light .dare-pick-btn { background:var(--bg2); border-color:rgba(0,0,0,0.08); }
+    html.light .dare-pick-btn.picked { background:rgba(255,183,77,0.08); border-color:#ffb74d; }
+    html.light .dare-own-input { background:var(--bg2); border-color:rgba(0,0,0,0.1); }
+    html.light .dare-sel-btn { background:var(--bg2); border-color:rgba(0,0,0,0.08); }
+    html.light .dare-sel-btn.picked { background:rgba(255,183,77,0.08); border-color:#ffb74d; }
+    html.light .dare-send-btn { color:#fff; }
+
+    .reward-card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+    .reward-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,183,77,0.08); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .reward-info { flex: 1; min-width: 0; }
+    .reward-title { font-size: 0.85rem; font-weight: 600; color: var(--fg); }
+    .reward-desc { font-size: 0.68rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reward-cost { font-size: 0.68rem; color: var(--gold); font-weight: 700; margin-top: 3px; }
+
+    /* ── After Dark Module Fullscreen ── */
+    .ad-module-fullscreen {
+      position: fixed; inset: 0; background: #0a0a0f; z-index: 190;
+      display: flex; flex-direction: column; color: #e8e4f0;
+      overflow: hidden;
+    }
+    .ad-module-fullscreen .ad-fs-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 18px; background: #111118;
+      border-bottom: 1px solid rgba(120,40,180,0.15);
+      flex-shrink: 0;
+    }
+    .ad-module-fullscreen .ad-fs-header .ad-fs-back {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6);
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .ad-module-fullscreen .ad-fs-header .ad-fs-back:active { background: rgba(255,255,255,0.12); }
+    .ad-module-fullscreen .ad-fs-title { font-size: 1.05rem; font-weight: 700; color: #e8e4f0; }
+    .ad-module-fullscreen .ad-fs-subtitle { font-size: 0.62rem; color: rgba(255,255,255,0.35); margin-top: 1px; }
+    .ad-module-fullscreen .ad-fs-body {
+      flex: 1; overflow-y: auto; padding: 18px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ad-module-fullscreen .ad-fs-section {
+      background: rgba(120,40,180,0.06); border: 1px solid rgba(120,40,180,0.12);
+      border-radius: 18px; padding: 18px; margin-bottom: 18px;
+    }
+    .ad-module-fullscreen .ad-fs-label {
+      font-size: 0.62rem; color: #c084fc; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px;
+    }
+    .ad-module-fullscreen .ad-fs-input {
+      width: 100%; padding: 13px 16px; border-radius: 14px;
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(120,40,180,0.12);
+      color: #e8e4f0; font-size: 0.88rem; margin-bottom: 8px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .ad-module-fullscreen .ad-fs-input:focus { border-color: rgba(120,40,180,0.35); }
+    .ad-module-fullscreen .ad-fs-input::placeholder { color: rgba(255,255,255,0.2); }
+    .ad-module-fullscreen .ad-fs-btn-primary {
+      width: 100%; padding: 14px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(120,40,180,0.4), rgba(232,121,149,0.25));
+      border: none; color: #e8e4f0; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s; margin-top: 4px;
+    }
+    .ad-module-fullscreen .ad-fs-btn-primary:active { opacity: 0.8; }
+    .ad-module-fullscreen .ad-fs-btn-primary:disabled { opacity: 0.35; }
+    .ad-module-fullscreen .ad-fs-card {
+      padding: 16px; border-radius: 16px; margin-bottom: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(120,40,180,0.1);
+    }
+    .ad-module-fullscreen .ad-fs-empty {
+      text-align: center; padding: 50px 20px; color: rgba(255,255,255,0.25);
+      font-size: 0.85rem;
+    }
+    .ad-module-fullscreen .ad-fs-tabs {
+      display: flex; gap: 6px; margin-bottom: 18px;
+    }
+    .ad-module-fullscreen .ad-fs-tab {
+      flex: 1; padding: 11px; border-radius: 14px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(120,40,180,0.12); text-align: center;
+      background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.35);
+      transition: all 0.15s;
+    }
+    .ad-module-fullscreen .ad-fs-tab.active {
+      background: rgba(120,40,180,0.15); color: #c084fc;
+      border-color: rgba(120,40,180,0.35);
+    }
+    .ad-module-fullscreen .ad-fs-divider {
+      font-size: 0.58rem; color: rgba(255,255,255,0.25); text-transform: uppercase;
+      letter-spacing: 0.8px; margin-bottom: 12px; padding-left: 2px;
+    }
+    .ad-module-fullscreen .ad-fs-badge {
+      font-size: 0.55rem; padding: 3px 10px; border-radius: 10px; font-weight: 600;
+      display: inline-block;
+    }
+    .ad-module-fullscreen .ad-fs-select {
+      padding: 12px 14px; border-radius: 14px;
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(120,40,180,0.12);
+      color: #e8e4f0; font-size: 0.85rem; outline: none;
+    }
 
     /* ── After Dark ── */
     .ad-home { padding: 8px 0; }
@@ -1609,6 +1826,161 @@
       text-align: center; max-width: 320px; animation: twistIn 0.5s ease-out;
     }
     @keyframes twistIn { from { transform: scale(0.5) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+    /* ── Scene Play Immersive Overhaul ── */
+    .scene-fullscreen {
+      position: fixed; inset: 0; background: #0a0a0f; z-index: 200;
+      display: flex; flex-direction: column; color: #e8e4f0;
+    }
+    .scene-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px; background: #111118;
+      border-bottom: 1px solid rgba(120,40,180,0.15);
+      flex-shrink: 0;
+    }
+    .scene-header-x {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: rgba(232,121,149,0.12); color: var(--rose, #e87995);
+      font-size: 1rem; font-weight: 700; cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .scene-header-x:active { transform: scale(0.9); }
+    .scene-header-info {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(120,40,180,0.2);
+      background: rgba(120,40,180,0.08); color: #c084fc;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .scene-sin-bar {
+      height: 3px; background: #1a1a24; flex-shrink: 0; overflow: hidden;
+    }
+    .scene-sin-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, #7c3aed, #c084fc, #e87995, #ff4444);
+      transition: width 0.6s ease;
+    }
+    .scene-info-panel {
+      padding: 14px 18px; background: #111118;
+      border-bottom: 1px solid rgba(120,40,180,0.12);
+      flex-shrink: 0;
+    }
+    .scene-messages {
+      flex: 1; overflow-y: auto; padding: 12px 14px;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+    .scene-bubble {
+      max-width: 82%; padding: 10px 14px; margin: 3px 0;
+      border-radius: 18px; font-size: 0.88rem; line-height: 1.45;
+      position: relative; word-wrap: break-word;
+    }
+    .scene-bubble-me {
+      background: linear-gradient(135deg, rgba(120,40,180,0.28), rgba(120,40,180,0.18));
+      margin-left: auto; border-bottom-right-radius: 4px; color: #ede8f5;
+    }
+    .scene-bubble-them {
+      background: rgba(255,255,255,0.07);
+      margin-right: auto; border-bottom-left-radius: 4px; color: #ddd8e8;
+    }
+    .scene-bubble-confess {
+      box-shadow: 0 0 16px rgba(232,121,149,0.25), 0 0 4px rgba(192,132,252,0.15);
+      border: 1px solid rgba(232,121,149,0.2);
+    }
+    .scene-bubble-action { font-style: italic; opacity: 0.85; }
+    .scene-bubble-whisper { opacity: 0.35; font-style: italic; font-size: 0.82rem; }
+    .scene-bubble-char {
+      font-size: 0.58rem; color: #c084fc; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px;
+    }
+    .scene-bubble-reactions {
+      display: flex; gap: 2px; margin-top: 4px; font-size: 0.85rem;
+    }
+    .scene-system-msg {
+      text-align: center; font-size: 0.72rem; padding: 10px 20px; margin: 14px 0;
+      color: rgba(240,194,127,0.75); letter-spacing: 0.3px; line-height: 1.4;
+    }
+    .scene-system-msg.director { font-weight: 600; }
+    .scene-system-msg.twist-msg {
+      color: #f0c27f; font-weight: 700; font-size: 0.82rem;
+      padding: 14px 20px; border: 1px solid rgba(240,194,127,0.2);
+      border-radius: 16px; background: rgba(240,194,127,0.06);
+    }
+    .scene-reaction-picker {
+      position: absolute; bottom: calc(100% + 4px); right: 0;
+      background: #1a1a28; border: 1px solid rgba(120,40,180,0.25);
+      border-radius: 22px; padding: 6px 10px; display: flex; gap: 6px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 10;
+      animation: reactionPop 0.15s ease-out;
+    }
+    @keyframes reactionPop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .scene-reaction-emoji {
+      font-size: 1.3rem; cursor: pointer; padding: 2px;
+      transition: transform 0.1s;
+    }
+    .scene-reaction-emoji:active { transform: scale(1.3); }
+    .scene-input-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; background: #111118;
+      border-top: 1px solid rgba(120,40,180,0.12);
+      flex-shrink: 0;
+    }
+    .scene-input-bar input {
+      flex: 1; padding: 12px 16px; border-radius: 22px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(120,40,180,0.12);
+      color: #e8e4f0; font-size: 0.88rem; outline: none;
+    }
+    .scene-input-bar input::placeholder { color: rgba(255,255,255,0.25); }
+    .scene-input-bar input:focus { border-color: rgba(120,40,180,0.3); }
+    .scene-send-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, rgba(120,40,180,0.4), rgba(232,121,149,0.3));
+      color: #e8e4f0; font-size: 1.1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .scene-send-btn:active { transform: scale(0.9); }
+    .scene-send-btn:disabled { opacity: 0.3; }
+    .scene-mode-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(120,40,180,0.15);
+      background: rgba(120,40,180,0.06); color: #c084fc;
+      font-size: 1rem; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .scene-mode-btn:active { transform: scale(0.9); }
+    .scene-typing-dots {
+      display: inline-flex; gap: 3px; align-items: center;
+    }
+    .scene-typing-dots span {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #c084fc; opacity: 0.4;
+      animation: sceneDotPulse 1.2s infinite;
+    }
+    .scene-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .scene-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes sceneDotPulse { 0%,60%,100% { opacity: 0.2; transform: scale(0.8); } 30% { opacity: 1; transform: scale(1.1); } }
+    .scene-end-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 210;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .scene-end-card {
+      background: #14141e; border: 1px solid rgba(120,40,180,0.2);
+      border-radius: 24px; padding: 28px 24px; text-align: center;
+      max-width: 300px; width: 90%;
+    }
+    .scene-end-btn {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      margin-top: 10px; transition: all 0.15s;
+    }
+    .scene-end-btn:active { transform: scale(0.97); }
+    .scene-end-btn.burn { background: rgba(232,121,149,0.15); color: #e87995; }
+    .scene-end-btn.archive { background: rgba(120,40,180,0.15); color: #c084fc; }
+    .scene-end-btn.cancel { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.5); }
+    .scene-summary-card {
+      background: #14141e; border: 1px solid rgba(120,40,180,0.2);
+      border-radius: 24px; padding: 28px 24px; text-align: center;
+      max-width: 320px; width: 90%;
+    }
     .ad-diary-card {
       padding: 14px; border-radius: 16px; margin-bottom: 10px;
       background: linear-gradient(145deg, rgba(120,40,180,0.06), rgba(60,20,100,0.03));
@@ -2883,9 +3255,22 @@
       <!--  INTIMACY (unified)                      -->
       <!-- ═══════════════════════════════════════ -->
       <div x-show="page==='intimacy'" x-transition:enter="page-enter" style="display:none;">
-        <div class="section-title">🔥 Intimacy</div>
-        <div class="section-sub">Quick desires, dreams & fantasies — just between us</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <div>
+            <div class="section-title">Intimacy</div>
+            <div class="section-sub">Your private space together</div>
+          </div>
+        </div>
 
+        <!-- Main Intimacy Tabs -->
+        <div class="intim-tabs">
+          <button :class="['intim-tab', intimacyTab==='ideas' ? 'active' : '']" @click="intimacyTab='ideas'">Ideas</button>
+          <button :class="['intim-tab', intimacyTab==='log' ? 'active' : '']" @click="intimacyTab='log'; loadIntimacyLog(); loadIntimacyCalendar()">Journal</button>
+          <button :class="['intim-tab', intimacyTab==='stats' ? 'active' : '']" @click="intimacyTab='stats'; loadIntimacyStats()">Insights</button>
+        </div>
+
+        <!-- ── IDEAS TAB (existing content) ── -->
+        <div x-show="intimacyTab==='ideas'" style="display:none;">
         <div class="seg">
           <button :class="{ active: filters.intimacy==='all' }" @click="filters.intimacy='all'">All</button>
           <button :class="{ active: filters.intimacy==='Quick' }" @click="filters.intimacy='Quick'">🔥 Yes/No</button>
@@ -3037,6 +3422,168 @@
         <button x-show="data.intimacy.length >= 30 && filteredIntimacyItems().length <= showCount.intimacy" class="show-more-btn"
                 @click="loadMoreEntries('intimacy')"
                 style="margin-top:4px;">Load older entries</button>
+        </div><!-- /ideas tab -->
+
+        <!-- ── LOG TAB ── -->
+        <div x-show="intimacyTab==='log'" style="display:none;">
+
+          <!-- Quick Log: just tap what happened -->
+          <div style="background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--border);margin-bottom:14px;">
+            <div style="font-size:0.85rem;font-weight:700;color:var(--fg);margin-bottom:10px;">Log a moment</div>
+            <div class="act-picker">
+              <template x-for="act in intimacyActivityTypes" :key="act.type">
+                <button :class="['act-btn', intimacyLogDraft.activity_type===act.type ? 'selected' : '']"
+                        @click="intimacyLogDraft.activity_type = act.type">
+                  <div class="act-btn-emoji" x-text="act.emoji"></div>
+                  <div class="act-btn-label" x-text="act.label"></div>
+                </button>
+              </template>
+            </div>
+
+            <!-- Expandable details (only shows after picking activity) -->
+            <div x-show="intimacyLogDraft.activity_type" x-transition>
+              <!-- Quick duration row -->
+              <div style="margin-top:10px;">
+                <div style="font-size:0.68rem;color:var(--muted);margin-bottom:4px;">How long?</div>
+                <div style="display:flex;gap:4px;">
+                  <template x-for="d in [{v:'15',l:'15m'},{v:'30',l:'30m'},{v:'45',l:'45m'},{v:'60',l:'1h'},{v:'90',l:'1.5h'}]" :key="d.v">
+                    <button style="flex:1;padding:7px 4px;border-radius:10px;border:1.5px solid transparent;background-color:var(--card);cursor:pointer;font-size:0.72rem;font-weight:600;color:var(--muted);-webkit-appearance:none;transition:all 0.2s;"
+                            :style="intimacyLogDraft.duration_minutes===d.v ? 'border-color:var(--accent);color:var(--accent);background:rgba(232,121,149,0.08)' : ''"
+                            @click="intimacyLogDraft.duration_minutes = d.v" x-text="d.l"></button>
+                  </template>
+                </div>
+              </div>
+
+              <!-- Mood row -->
+              <div style="display:flex;gap:10px;margin-top:10px;">
+                <div style="flex:1;">
+                  <div style="font-size:0.68rem;color:var(--muted);margin-bottom:4px;">Before</div>
+                  <div style="display:flex;gap:3px;">
+                    <template x-for="m in [{e:'😐',v:'neutral'},{e:'😊',v:'happy'},{e:'😏',v:'flirty'},{e:'🥵',v:'heated'},{e:'🤩',v:'excited'}]" :key="m.v">
+                      <button style="flex:1;padding:5px 2px;border-radius:8px;border:1.5px solid transparent;background-color:var(--card);cursor:pointer;font-size:1rem;-webkit-appearance:none;transition:all 0.2s;"
+                              :style="intimacyLogDraft.mood_before===m.v ? 'border-color:var(--accent);background:rgba(232,121,149,0.08)' : ''"
+                              @click="intimacyLogDraft.mood_before = m.v" x-text="m.e"></button>
+                    </template>
+                  </div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:0.68rem;color:var(--muted);margin-bottom:4px;">After</div>
+                  <div style="display:flex;gap:3px;">
+                    <template x-for="m in [{e:'😐',v:'neutral'},{e:'😊',v:'happy'},{e:'😏',v:'satisfied'},{e:'🥰',v:'loved'},{e:'😴',v:'sleepy'}]" :key="m.v">
+                      <button style="flex:1;padding:5px 2px;border-radius:8px;border:1.5px solid transparent;background-color:var(--card);cursor:pointer;font-size:1rem;-webkit-appearance:none;transition:all 0.2s;"
+                              :style="intimacyLogDraft.mood_after===m.v ? 'border-color:var(--accent);background:rgba(232,121,149,0.08)' : ''"
+                              @click="intimacyLogDraft.mood_after = m.v" x-text="m.e"></button>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional note + different date -->
+              <div style="margin-top:10px;display:flex;gap:6px;">
+                <input type="text" x-model="intimacyLogDraft.notes" placeholder="Note (optional)" maxlength="200"
+                       style="flex:1;background-color:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 10px;color:var(--fg);font-size:0.78rem;-webkit-appearance:none;">
+                <input type="date" x-model="intimacyLogDraft.log_date"
+                       style="width:110px;background-color:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 6px;color:var(--fg);font-size:0.72rem;-webkit-appearance:none;">
+              </div>
+
+              <button style="width:100%;margin-top:12px;padding:11px;border-radius:12px;border:none;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;background:linear-gradient(135deg,rgba(232,121,149,0.2),rgba(232,121,149,0.08));color:var(--accent);"
+                      @click="saveIntimacyLog()">Save</button>
+            </div>
+          </div>
+
+          <!-- Calendar -->
+          <div style="background:var(--card);border-radius:16px;padding:14px;border:1px solid var(--border);margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <button style="background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;padding:4px 8px;" @click="_calPrev()">&larr;</button>
+              <span style="font-size:0.82rem;font-weight:600;color:var(--fg);" x-text="_calMonthLabel()"></span>
+              <button style="background:none;border:none;color:var(--muted);font-size:1rem;cursor:pointer;padding:4px 8px;" @click="_calNext()">&rarr;</button>
+            </div>
+            <div class="cal-grid">
+              <template x-for="d in ['M','T','W','T','F','S','S']" :key="d + Math.random()">
+                <div class="cal-header" x-text="d"></div>
+              </template>
+              <template x-for="day in _calDays()" :key="day.key">
+                <div :class="['cal-day', !day.num ? 'empty' : '', day.today ? 'today' : '', day.hasEntry ? 'has-entry' : '']"
+                     @click="day.num && day.date ? (intimacyLogDraft.log_date = day.date) : null"
+                     x-text="day.num || ''"></div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Recent entries -->
+          <template x-for="entry in intimacyLogData.slice(0, 10)" :key="entry.id">
+            <div style="background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;">
+              <div style="width:42px;height:42px;border-radius:12px;background:rgba(232,121,149,0.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;" x-text="_activityEmoji(entry.activity_type)"></div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:0.82rem;font-weight:600;color:var(--fg);text-transform:capitalize;" x-text="entry.activity_type"></div>
+                <div style="font-size:0.65rem;color:var(--muted);" x-text="entry.log_date + (entry.duration_minutes ? ' · ' + entry.duration_minutes + ' min' : '')"></div>
+                <div x-show="entry.notes" style="font-size:0.7rem;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" x-text="entry.notes"></div>
+              </div>
+              <button style="background:none;border:none;color:var(--muted);font-size:0.72rem;cursor:pointer;padding:6px;" @click="confirmDelete('intimacy_log', entry.id)">✕</button>
+            </div>
+          </template>
+          <div x-show="!intimacyLogData.length" class="empty-state">
+            <span class="empty-icon">✨</span> Tap an activity above to log your first moment
+          </div>
+        </div><!-- /log tab -->
+
+        <!-- ── STATS TAB ── -->
+        <div x-show="intimacyTab==='stats'" style="display:none;">
+          <template x-if="intimacyStats && intimacyStats.total > 0">
+            <div>
+              <!-- Summary Cards -->
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+                <div style="background:var(--card);border-radius:12px;padding:12px;text-align:center;border:1px solid var(--border);">
+                  <div style="font-size:1.3rem;font-weight:700;color:var(--accent);" x-text="intimacyStats.total"></div>
+                  <div style="font-size:0.62rem;color:var(--muted);">Total</div>
+                </div>
+                <div style="background:var(--card);border-radius:12px;padding:12px;text-align:center;border:1px solid var(--border);">
+                  <div style="font-size:1.3rem;font-weight:700;color:var(--mint);" x-text="intimacyStats.unique_types || 0"></div>
+                  <div style="font-size:0.62rem;color:var(--muted);">Activities</div>
+                </div>
+                <div style="background:var(--card);border-radius:12px;padding:12px;text-align:center;border:1px solid var(--border);">
+                  <div style="font-size:1.3rem;font-weight:700;color:var(--gold);" x-text="(intimacyStats.avg_duration || 0) + 'm'"></div>
+                  <div style="font-size:0.62rem;color:var(--muted);">Avg Duration</div>
+                </div>
+              </div>
+
+              <!-- Activity Breakdown -->
+              <div style="background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:14px;">
+                <div style="font-size:0.82rem;font-weight:600;color:var(--fg);margin-bottom:10px;">Activity Breakdown</div>
+                <template x-for="item in Object.entries(intimacyStats.by_type || {})" :key="item[0]">
+                  <div class="stat-bar-row">
+                    <span class="stat-bar-label"><span x-text="_activityEmoji(item[0])"></span> <span style="text-transform:capitalize;" x-text="item[0]"></span></span>
+                    <div class="stat-bar-track"><div class="stat-bar-fill" :style="'width:' + Math.round(item[1] / intimacyStats.total * 100) + '%'"></div></div>
+                    <span class="stat-bar-val" x-text="item[1]"></span>
+                  </div>
+                </template>
+              </div>
+
+              <!-- Day of Week -->
+              <div style="background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);margin-bottom:14px;">
+                <div style="font-size:0.82rem;font-weight:600;color:var(--fg);margin-bottom:10px;">By Day of Week</div>
+                <template x-for="item in Object.entries(intimacyStats.by_dow || {})" :key="item[0]">
+                  <div class="stat-bar-row">
+                    <span class="stat-bar-label" x-text="item[0]"></span>
+                    <div class="stat-bar-track"><div class="stat-bar-fill" :style="'width:' + Math.round(item[1] / Math.max(...Object.values(intimacyStats.by_dow || {})) * 100) + '%'"></div></div>
+                    <span class="stat-bar-val" x-text="item[1]"></span>
+                  </div>
+                </template>
+              </div>
+
+              <!-- Adventurous Score -->
+              <div style="background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--border);text-align:center;">
+                <div style="font-size:0.82rem;font-weight:600;color:var(--fg);margin-bottom:8px;">Adventurous Score</div>
+                <div style="font-size:2.5rem;font-weight:700;color:var(--accent);" x-text="intimacyStats.adventurous_score || 0"></div>
+                <div style="font-size:0.68rem;color:var(--muted);">out of 100</div>
+              </div>
+            </div>
+          </template>
+          <div x-show="!intimacyStats || intimacyStats.total === 0" class="empty-state">
+            <span class="empty-icon">📊</span> Log some intimate moments to see your stats.
+          </div>
+        </div><!-- /stats tab -->
+
       </div>
 
       <!-- ═══════════════════════════════════════ -->
@@ -3122,15 +3669,24 @@
       <div x-show="page==='games' || page==='spicy' || page==='playdate'" x-transition:enter="page-enter" style="display:none;">
         <div class="games-toggle-bar">
           <button :class="['games-toggle-btn', gamesTab==='spicy' ? 'active spicy-active' : '']" @click="gamesTab='spicy'; nextGameCard('spicy')">
-            🌶️ Spicy
-            <span x-show="pendingRounds('spicy').length" class="game-pending-badge" x-text="pendingRounds('spicy').length"></span>
+            <span class="gtb-icon">🌶️</span>
+            <span class="gtb-label">Spicy</span>
+            <span x-show="pendingRounds('spicy').length" class="gtb-badge" style="background:var(--gold);color:#000;" x-text="pendingRounds('spicy').length"></span>
           </button>
           <button :class="['games-toggle-btn', gamesTab==='playdate' ? 'active playdate-active' : '']" @click="gamesTab='playdate'; nextGameCard('playdate')">
-            🎲 Playdate
-            <span x-show="pendingRounds('playdate').length" class="game-pending-badge" x-text="pendingRounds('playdate').length"></span>
+            <span class="gtb-icon">🎲</span>
+            <span class="gtb-label">Playdate</span>
+            <span x-show="pendingRounds('playdate').length" class="gtb-badge" style="background:var(--gold);color:#000;" x-text="pendingRounds('playdate').length"></span>
           </button>
-          <button :class="['games-toggle-btn', gamesTab==='afterdark' ? 'active afterdark-active' : '']" @click="gamesTab='afterdark'; loadAfterDark()">
-            🔮 After Dark
+          <button :class="['games-toggle-btn', gamesTab==='afterdark' ? 'active afterdark-active' : '']" @click="gamesTab='afterdark'; loadAfterDark().then(() => autoOpenScene())">
+            <span class="gtb-icon">🔮</span>
+            <span class="gtb-label">After Dark</span>
+            <span x-show="adActiveSceneCount > 0" class="gtb-badge" style="background:rgba(192,132,252,0.25);color:#c084fc;" x-text="adActiveSceneCount"></span>
+          </button>
+          <button :class="['games-toggle-btn', gamesTab==='dares' ? 'active dares-active' : '']" @click="gamesTab='dares'; loadDares()">
+            <span class="gtb-icon">🎯</span>
+            <span class="gtb-label">Dares</span>
+            <span x-show="darePendingCount() > 0" class="gtb-badge" style="background:rgba(255,183,77,0.25);color:#ffb74d;" x-text="darePendingCount()"></span>
           </button>
         </div>
       </div>
@@ -3265,12 +3821,18 @@
               </div>
             </template>
 
-            <!-- Truth (text) / Finish the Sentence: textarea -->
-            <template x-if="(r.mode === 'Truth or Dare' && !r.question.startsWith('Dare:')) || r.mode === 'Finish the Sentence'">
+            <!-- Finish the Sentence: input -->
+            <template x-if="r.mode === 'Finish the Sentence'">
               <div style="margin-top:8px;">
-                <input x-show="r.mode === 'Finish the Sentence'" type="text" :id="'ganswer-'+r.id" placeholder="…" maxlength="300"
+                <input type="text" :id="'ganswer-'+r.id" placeholder="…" maxlength="300"
                        style="width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--fg);font-size:1rem;text-align:center;">
-                <textarea x-show="r.mode !== 'Finish the Sentence'" class="game-answer-input" :id="'ganswer-'+r.id" placeholder="Be honest… 🔥"></textarea>
+                <button class="btn btn-sm btn-primary" style="width:auto;margin-top:8px;" @click="submitGameAnswer(r.id, 'spicy')">Send & Reveal</button>
+              </div>
+            </template>
+            <!-- Truth (text): textarea -->
+            <template x-if="r.mode === 'Truth or Dare' && !r.question.startsWith('Dare:')">
+              <div style="margin-top:8px;">
+                <textarea class="game-answer-input" :id="'ganswer-'+r.id" placeholder="Be honest… 🔥"></textarea>
                 <button class="btn btn-sm btn-primary" style="width:auto;margin-top:8px;" @click="submitGameAnswer(r.id, 'spicy')">Send & Reveal</button>
               </div>
             </template>
@@ -4374,15 +4936,246 @@
       </div>
 
       <!-- ═══════════════════════════════════════ -->
+      <!--  DARES 🎯                                   -->
+      <!-- ═══════════════════════════════════════ -->
+      <div x-show="(page==='games') && gamesTab==='dares'" x-transition:enter="page-enter" style="display:none;">
+        <div style="margin-bottom:4px;">
+          <div class="section-title">Dares</div>
+          <div class="section-sub">Challenge each other. Earn points. Claim rewards.</div>
+        </div>
+
+        <!-- Points Bar -->
+        <div class="dare-points-bar">
+          <div class="dare-points-item">
+            <div class="dare-points-val" style="color:var(--accent);" x-text="_myDarePoints()"></div>
+            <div class="dare-points-label">You</div>
+          </div>
+          <div class="dare-points-item">
+            <div class="dare-points-val" style="color:var(--mint);" x-text="_partnerDarePoints()"></div>
+            <div class="dare-points-label">Partner</div>
+          </div>
+        </div>
+
+        <!-- Sub Tabs -->
+        <div class="dare-sub-tabs">
+          <button :class="['dare-sub-tab', dareTab==='active' ? 'active' : '']" @click="dareTab='active'">Inbox</button>
+          <button :class="['dare-sub-tab', dareTab==='sent' ? 'active' : '']" @click="dareTab='sent'">Sent</button>
+          <button :class="['dare-sub-tab', dareTab==='completed' ? 'active' : '']" @click="dareTab='completed'">Done</button>
+          <button :class="['dare-sub-tab', dareTab==='rewards' ? 'active' : '']" @click="dareTab='rewards'">Rewards</button>
+        </div>
+
+        <!-- ACTIVE dares (for me) -->
+        <div x-show="dareTab==='active'" style="display:none;">
+          <template x-for="d in _daresByStatus('pending').filter(d => d.to_person === myIdentity)" :key="d.id">
+            <div class="dare-card dare-pending">
+              <div class="dare-meta">
+                <span class="dare-cat-pill" :style="'background:' + ({flirt:'rgba(232,121,149,0.12)',public:'rgba(111,207,151,0.1)',private:'rgba(184,169,212,0.1)',extreme:'rgba(239,83,80,0.1)'}[d.category] || 'rgba(255,255,255,0.06)') + ';color:' + ({flirt:'#e8a0b4',public:'#81c784',private:'#b39ddb',extreme:'#ef9a9a'}[d.category] || 'var(--muted)')"
+                      x-text="d.category"></span>
+                <span class="dare-pts-pill" x-text="d.points + ' pts'"></span>
+              </div>
+              <div class="dare-text" x-text="d.dare_text"></div>
+              <div class="dare-from">From <span :class="d.from_person==='J' ? 'person-j' : 'person-a'" x-text="d.from_person==='J' ? 'Julia' : 'Arda'"></span> · <span x-text="fmtDate(d.created_at)"></span></div>
+              <div class="dare-actions">
+                <button class="dare-action-btn dare-accept" @click="dareAction(d.id, 'accept')">Accept</button>
+                <button class="dare-action-btn dare-decline" @click="dareAction(d.id, 'decline')">Pass</button>
+              </div>
+            </div>
+          </template>
+          <!-- Accepted (in progress) -->
+          <template x-for="d in _daresByStatus('accepted').filter(d => d.to_person === myIdentity)" :key="d.id">
+            <div class="dare-card dare-progress">
+              <div class="dare-meta">
+                <span class="dare-cat-pill" style="background:rgba(129,199,132,0.1);color:#81c784;">In Progress</span>
+                <span class="dare-pts-pill" x-text="d.points + ' pts'"></span>
+              </div>
+              <div class="dare-text" x-text="d.dare_text"></div>
+              <div class="dare-actions">
+                <button class="dare-action-btn dare-complete" @click="dareAction(d.id, 'complete')">Mark Complete</button>
+              </div>
+            </div>
+          </template>
+          <div x-show="!_daresByStatus('pending').filter(d => d.to_person === myIdentity).length && !_daresByStatus('accepted').filter(d => d.to_person === myIdentity).length" class="empty-state">
+            No incoming dares. Send one to your partner!
+          </div>
+        </div>
+
+        <!-- SENT dares -->
+        <div x-show="dareTab==='sent'" style="display:none;">
+          <template x-for="d in dareEntries.filter(d => d.from_person === myIdentity && d.status !== 'completed')" :key="d.id">
+            <div class="dare-card dare-sent">
+              <div class="dare-meta">
+                <span class="dare-cat-pill" style="background:rgba(255,255,255,0.05);color:var(--muted);" x-text="d.category"></span>
+                <span class="dare-pts-pill" x-text="d.points + ' pts'"></span>
+                <span style="font-size:0.6rem;color:var(--muted);text-transform:capitalize;margin-left:auto;" x-text="d.status"></span>
+              </div>
+              <div class="dare-text" x-text="d.dare_text"></div>
+              <div class="dare-from" x-text="fmtDate(d.created_at)"></div>
+              <div x-show="d.status==='pending'" style="margin-top:8px;">
+                <button class="dare-action-btn dare-decline" style="padding:7px;font-size:0.72rem;" @click="deleteDare(d.id)">Cancel Dare</button>
+              </div>
+            </div>
+          </template>
+          <div x-show="!dareEntries.filter(d => d.from_person === myIdentity && d.status !== 'completed').length" class="empty-state">
+            No sent dares yet.
+          </div>
+        </div>
+
+        <!-- COMPLETED dares -->
+        <div x-show="dareTab==='completed'" style="display:none;">
+          <template x-for="d in _daresByStatus('completed')" :key="d.id">
+            <div class="dare-card dare-done">
+              <div class="dare-meta">
+                <span class="dare-cat-pill" style="background:rgba(232,121,149,0.1);color:var(--accent);">Done</span>
+                <span class="dare-pts-pill" x-text="'+' + d.points"></span>
+              </div>
+              <div class="dare-text" x-text="d.dare_text"></div>
+              <div class="dare-from">
+                <span :class="d.to_person==='J' ? 'person-j' : 'person-a'" x-text="d.to_person==='J' ? 'Julia' : 'Arda'"></span> completed · <span x-text="fmtDate(d.completed_at)"></span>
+              </div>
+              <div x-show="d.proof_note" style="font-size:0.72rem;color:var(--soft);margin-top:6px;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;font-style:italic;" x-text="d.proof_note"></div>
+            </div>
+          </template>
+          <div x-show="!_daresByStatus('completed').length" class="empty-state">
+            Complete dares to see them here.
+          </div>
+        </div>
+
+        <!-- REWARDS -->
+        <div x-show="dareTab==='rewards'" style="display:none;">
+          <!-- Add Reward Form -->
+          <div x-show="showRewardForm" x-transition style="background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--border);margin-bottom:14px;">
+            <div style="font-size:0.85rem;font-weight:700;color:var(--fg);margin-bottom:10px;">New Reward</div>
+            <input type="text" x-model="dareRewardDraft.title" placeholder="Reward name" maxlength="100"
+                   style="width:100%;background-color:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--fg);font-size:0.82rem;margin-bottom:8px;-webkit-appearance:none;">
+            <input type="text" x-model="dareRewardDraft.description" placeholder="Description (optional)" maxlength="200"
+                   style="width:100%;background-color:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;color:var(--fg);font-size:0.82rem;margin-bottom:8px;-webkit-appearance:none;">
+            <div style="font-size:0.68rem;color:var(--muted);margin-bottom:4px;">Cost</div>
+            <div style="display:flex;gap:6px;margin-bottom:12px;">
+              <template x-for="c in [25, 50, 100, 200]" :key="c">
+                <button style="flex:1;padding:8px;border-radius:10px;border:1.5px solid transparent;background-color:var(--card);cursor:pointer;font-size:0.78rem;font-weight:700;color:var(--muted);-webkit-appearance:none;transition:all 0.2s;"
+                        :style="dareRewardDraft.points_cost==String(c) ? 'border-color:#ffb74d;color:#ffb74d;background:rgba(255,183,77,0.08)' : ''"
+                        @click="dareRewardDraft.points_cost = String(c)"
+                        x-text="c + ' pts'"></button>
+              </template>
+            </div>
+            <button style="width:100%;padding:11px;border-radius:12px;border:none;font-size:0.85rem;font-weight:700;cursor:pointer;background:rgba(255,183,77,0.12);color:#ffb74d;" @click="createReward()">Save</button>
+            <button style="width:100%;padding:7px;margin-top:4px;background:none;border:none;color:var(--muted);font-size:0.72rem;cursor:pointer;" @click="showRewardForm=false">Cancel</button>
+          </div>
+
+          <button x-show="!showRewardForm" style="width:100%;padding:11px;margin-bottom:14px;border-radius:12px;border:1.5px dashed rgba(255,183,77,0.3);background:none;color:#ffb74d;font-size:0.82rem;font-weight:600;cursor:pointer;" @click="showRewardForm=true">+ Create a Reward</button>
+
+          <!-- Reward Cards -->
+          <template x-for="r in dareRewards.filter(r => !r.redeemed_by)" :key="r.id">
+            <div class="reward-card">
+              <div class="reward-icon">🎁</div>
+              <div class="reward-info">
+                <div class="reward-title" x-text="r.title"></div>
+                <div class="reward-desc" x-text="r.description"></div>
+                <div class="reward-cost" x-text="r.points_cost + ' pts'"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+                <button x-show="_myDarePoints() >= parseInt(r.points_cost)"
+                        style="padding:7px 14px;border-radius:10px;border:none;background:rgba(255,183,77,0.12);color:#ffb74d;font-size:0.72rem;font-weight:700;cursor:pointer;"
+                        @click="redeemReward(r.id)">Redeem</button>
+                <button x-show="r.created_by === myIdentity"
+                        style="background:none;border:none;color:var(--muted);font-size:0.6rem;cursor:pointer;padding:2px;" @click="deleteReward(r.id)">Remove</button>
+              </div>
+            </div>
+          </template>
+          <!-- Redeemed -->
+          <template x-if="dareRewards.filter(r => r.redeemed_by).length > 0">
+            <div>
+              <div style="font-size:0.72rem;font-weight:600;color:var(--muted);margin:16px 0 8px;text-transform:uppercase;letter-spacing:0.05em;">Claimed</div>
+              <template x-for="r in dareRewards.filter(r => r.redeemed_by)" :key="r.id">
+                <div class="reward-card" style="opacity:0.5;">
+                  <div class="reward-icon">✓</div>
+                  <div class="reward-info">
+                    <div class="reward-title" x-text="r.title"></div>
+                    <div class="reward-desc">By <span x-text="r.redeemed_by==='J' ? 'Julia' : 'Arda'"></span></div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+          <div x-show="!dareRewards.length" class="empty-state">
+            Create rewards to redeem with dare points.
+          </div>
+        </div>
+
+        <!-- Send Dare FAB -->
+        <div x-show="dareTab!=='rewards' && !showDareForm" style="position:fixed;bottom:80px;right:20px;z-index:50;">
+          <button style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ffb74d,#ff9800);border:none;color:#000;font-size:1.3rem;box-shadow:0 4px 16px rgba(255,152,0,0.3);cursor:pointer;"
+                  @click="showDareForm=true">🎯</button>
+        </div>
+
+        <!-- Send Dare Form (Bottom Sheet Style) -->
+        <template x-if="showDareForm">
+          <div style="position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:180;display:flex;align-items:flex-end;" @click.self="showDareForm=false">
+            <div class="dare-sheet">
+              <div class="dare-sheet-handle"></div>
+              <div class="dare-sheet-title">Dare your partner</div>
+
+              <!-- Quick suggestions -->
+              <div class="dare-sheet-label">Quick picks</div>
+              <div class="dare-picks-row">
+                <template x-for="(s, si) in dareSuggestions" :key="si">
+                  <button class="dare-pick-btn"
+                          :class="dareDraft.dare_text===s.text ? 'picked' : ''"
+                          @click="dareDraft.dare_text=s.text; dareDraft.category=s.cat; dareDraft.difficulty=s.diff"
+                          x-text="s.text"></button>
+                </template>
+              </div>
+
+              <!-- Or write your own -->
+              <textarea x-model="dareDraft.dare_text" placeholder="Or write your own dare..." rows="2" maxlength="500"
+                        class="dare-own-input"></textarea>
+
+              <div class="dare-sel-row">
+                <div class="dare-sel-group">
+                  <div class="dare-sheet-label">Category</div>
+                  <div class="dare-sel-grid">
+                    <template x-for="cat in dareCategories" :key="cat.value">
+                      <button class="dare-sel-btn"
+                              :class="dareDraft.category===cat.value ? 'picked' : ''"
+                              @click="dareDraft.category = cat.value">
+                        <span class="dare-sel-emoji" x-text="cat.emoji"></span>
+                        <span class="dare-sel-label" x-text="cat.label"></span>
+                      </button>
+                    </template>
+                  </div>
+                </div>
+                <div class="dare-sel-group">
+                  <div class="dare-sheet-label">Points</div>
+                  <div class="dare-sel-grid">
+                    <template x-for="diff in dareDifficulties" :key="diff.value">
+                      <button class="dare-sel-btn"
+                              :class="dareDraft.difficulty===diff.value ? 'picked' : ''"
+                              @click="dareDraft.difficulty = diff.value">
+                        <span class="dare-sel-emoji" style="font-style:normal;font-weight:800;font-size:0.85rem;" x-text="diff.pts"></span>
+                        <span class="dare-sel-label" x-text="diff.label"></span>
+                      </button>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+              <button class="dare-send-btn" @click="sendDare()">Send Dare</button>
+              <button class="dare-cancel-btn" @click="showDareForm=false">Cancel</button>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- ═══════════════════════════════════════ -->
       <!--  AFTER DARK 🔮                             -->
       <!-- ═══════════════════════════════════════ -->
       <div x-show="(page==='games') && gamesTab==='afterdark'" x-transition:enter="page-enter" style="display:none;">
 
         <!-- After Dark Home -->
         <div x-show="adPage==='home'">
-          <div style="text-align:center;padding:8px 0 4px;">
-            <div style="font-size:1.6rem;">🔮</div>
-            <div style="font-size:1.1rem;font-weight:700;color:#c084fc;">After Dark</div>
+          <div style="text-align:center;padding:12px 0 8px;">
+            <div style="font-size:1.8rem;">🔮</div>
+            <div style="font-size:1.15rem;font-weight:700;color:#c084fc;margin-top:4px;">After Dark</div>
             <div style="font-size:0.72rem;color:var(--muted);">Your secret playground</div>
           </div>
           <div class="ad-grid">
@@ -4426,17 +5219,17 @@
 
           <!-- Active scenes quick access -->
           <template x-if="adScenes.filter(s=>s.status==='active').length">
-            <div style="margin-top:16px;">
-              <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Active scenes</div>
+            <div style="margin-top:18px;">
+              <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Active scenes</div>
               <template x-for="s in adScenes.filter(s=>s.status==='active')" :key="s.id">
-                <div class="ad-scene-card" style="text-align:left;padding:12px 14px;" @click="openScene(s.id)">
-                  <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="font-size:1.2rem;" x-text="_adScenario(s.scenario_key)?.icon || '🎭'"></span>
+                <div class="ad-scene-card" style="text-align:left;padding:14px 16px;" @click="openScene(s.id)">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:1.3rem;" x-text="_adScenario(s.scenario_key)?.icon || '🎭'"></span>
                     <div>
-                      <div style="font-size:0.85rem;font-weight:600;color:var(--fg);" x-text="_adScenario(s.scenario_key)?.title || s.scenario_key"></div>
+                      <div style="font-size:0.88rem;font-weight:600;color:var(--fg);" x-text="_adScenario(s.scenario_key)?.title || s.scenario_key"></div>
                       <div style="font-size:0.65rem;color:#c084fc;" x-text="s.char_j + ' & ' + s.char_a"></div>
                     </div>
-                    <span style="margin-left:auto;font-size:0.6rem;color:var(--mint);">Live</span>
+                    <span style="margin-left:auto;font-size:0.6rem;color:var(--mint);font-weight:600;">Live</span>
                   </div>
                 </div>
               </template>
@@ -4445,533 +5238,596 @@
         </div>
 
         <!-- Scene Play: Browse Scenarios -->
-        <div x-show="adPage==='scene_browse'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'">← Back</button>
-            <div style="font-size:1rem;font-weight:700;color:var(--fg);">🎭 Scene Play</div>
-          </div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;">Pick a scenario. Become someone else.</div>
-
-          <!-- Heat filter -->
-          <div style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
-            <button :class="['ad-msg-type-btn', adSceneHeatFilter===0 ? 'active' : '']" @click="adSceneHeatFilter=0" style="white-space:nowrap;">All</button>
-            <template x-for="h in [1,2,3,4,5,6,7,8]" :key="h">
-              <button :class="['ad-msg-type-btn', adSceneHeatFilter===h ? 'active' : '']" @click="adSceneHeatFilter=h" x-text="spicyHeatLabels[h]" style="white-space:nowrap;"></button>
-            </template>
-          </div>
-
-          <!-- Scenario cards -->
-          <template x-for="sc in _filteredScenarios()" :key="sc.key">
-            <div class="ad-scene-card" @click="startScene(sc)">
-              <div style="font-size:2rem;" x-text="sc.icon"></div>
-              <div class="ad-scene-title" x-text="sc.title"></div>
-              <div class="ad-scene-premise" x-text="sc.premise"></div>
-              <div class="ad-scene-chars" x-text="sc.chars[0] + '  &  ' + sc.chars[1]"></div>
-              <div class="ad-heat-badge" x-text="spicyHeatLabels[sc.heat]"></div>
+        <template x-if="adPage==='scene_browse'">
+        <div class="ad-module-fullscreen">
+          <div class="ad-fs-header">
+            <button class="ad-fs-back" @click="adPage='home'">←</button>
+            <div>
+              <div class="ad-fs-title">Scene Play</div>
+              <div class="ad-fs-subtitle">Pick a scenario. Become someone else.</div>
             </div>
-          </template>
-        </div>
-
-        <!-- Scene Play: Active Scene (the improv game) -->
-        <div x-show="adPage==='scene_active'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'">← Back</button>
-            <div style="flex:1;">
-              <div style="font-size:0.85rem;font-weight:700;color:var(--fg);" x-text="_adScenario(adActiveScene?.scenario_key)?.title || ''"></div>
-              <div style="font-size:0.62rem;color:#c084fc;" x-text="(adActiveScene?.char_j || '') + ' & ' + (adActiveScene?.char_a || '')"></div>
+          </div>
+          <div class="ad-fs-body">
+            <!-- Heat filter -->
+            <div style="display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;">
+              <button :class="['ad-msg-type-btn', adSceneHeatFilter===0 ? 'active' : '']" @click="adSceneHeatFilter=0" style="white-space:nowrap;">All</button>
+              <template x-for="h in [1,2,3,4,5,6,7,8]" :key="h">
+                <button :class="['ad-msg-type-btn', adSceneHeatFilter===h ? 'active' : '']" @click="adSceneHeatFilter=h" x-text="spicyHeatLabels[h]" style="white-space:nowrap;"></button>
+              </template>
             </div>
-            <button class="btn btn-sm" style="padding:6px 10px;font-size:0.68rem;opacity:0.6;" @click="endScene()">End Scene</button>
-          </div>
 
-          <!-- Your character card -->
-          <div style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:14px;padding:10px 14px;margin-bottom:10px;">
-            <div style="font-size:0.65rem;color:var(--muted);">You are</div>
-            <div style="font-size:0.92rem;font-weight:700;color:#c084fc;" x-text="myIdentity==='J' ? adActiveScene?.char_j : adActiveScene?.char_a"></div>
-            <div style="font-size:0.72rem;color:var(--muted);font-style:italic;margin-top:2px;" x-text="'Secret: ' + (myIdentity==='J' ? adActiveScene?.secret_j : adActiveScene?.secret_a)"></div>
-          </div>
-
-          <!-- Messages -->
-          <div id="ad-scene-messages" style="max-height:55vh;overflow-y:auto;padding:4px 0;">
-            <template x-for="msg in adSceneMessages" :key="msg.id">
-              <div :class="['ad-chat-line', msg.is_system ? 'system-line' : (msg.from_person === myIdentity ? 'from-me' : 'from-them')]">
-                <template x-if="msg.is_system">
-                  <div>
-                    <div style="font-size:0.65rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;" x-text="msg.msg_type === 'twist' ? '⚡ PLOT TWIST' : '🎬 DIRECTOR'"></div>
-                    <div style="font-size:0.85rem;color:var(--gold);font-weight:600;" x-text="msg.message"></div>
-                  </div>
-                </template>
-                <template x-if="!msg.is_system">
-                  <div>
-                    <div class="ad-chat-char" x-text="msg.from_person === 'J' ? adActiveScene?.char_j : adActiveScene?.char_a"></div>
-                    <div :class="msg.msg_type === 'action' ? 'ad-chat-action' : (msg.msg_type === 'whisper' ? 'ad-chat-whisper' : 'ad-chat-text')"
-                         x-text="(msg.msg_type === 'action' ? '* ' : '') + msg.message"></div>
-                  </div>
-                </template>
+            <!-- Scenario cards -->
+            <template x-for="sc in _filteredScenarios()" :key="sc.key">
+              <div class="ad-scene-card" @click="startScene(sc)">
+                <div style="font-size:2rem;" x-text="sc.icon"></div>
+                <div class="ad-scene-title" x-text="sc.title"></div>
+                <div class="ad-scene-premise" x-text="sc.premise"></div>
+                <div class="ad-scene-chars" x-text="sc.chars[0] + '  &  ' + sc.chars[1]"></div>
+                <div class="ad-heat-badge" x-text="spicyHeatLabels[sc.heat]"></div>
               </div>
             </template>
           </div>
-
-          <!-- Message type selector + input -->
-          <div style="margin-top:8px;">
-            <div class="ad-msg-type-bar">
-              <button :class="['ad-msg-type-btn', adMsgType==='dialogue' ? 'active' : '']" @click="adMsgType='dialogue'">💬 Say</button>
-              <button :class="['ad-msg-type-btn', adMsgType==='action' ? 'active' : '']" @click="adMsgType='action'">✋ Do</button>
-              <button :class="['ad-msg-type-btn', adMsgType==='whisper' ? 'active' : '']" @click="adMsgType='whisper'">👁️ Think</button>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <input type="text" x-model="adMsgText" maxlength="500"
-                     :placeholder="adMsgType==='dialogue' ? 'What do you say...' : (adMsgType==='action' ? 'What do you do...' : 'What you think (hidden until end)...')"
-                     style="flex:1;padding:12px 16px;border-radius:16px;background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.88rem;"
-                     @keydown.enter="sendSceneMsg()">
-              <button class="btn btn-primary" style="padding:12px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(120,40,180,0.3),rgba(232,121,149,0.2));border:none;" @click="sendSceneMsg()" :disabled="!adMsgText.trim()">→</button>
-            </div>
-          </div>
         </div>
+        </template>
+
+        <!-- Scene Play: Immersive Fullscreen Chat -->
+        <template x-if="adPage==='scene_active' && adActiveScene">
+          <div class="scene-fullscreen" @click="adSceneReacting=null">
+
+            <!-- Header -->
+            <div class="scene-header">
+              <button class="scene-header-x" @click="minimizeScene()" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.6);">←</button>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:0.88rem;font-weight:700;color:#e8e4f0;" x-text="myIdentity==='J' ? adActiveScene.char_a : adActiveScene.char_j"></div>
+                <div x-show="adSceneTyping" style="display:flex;align-items:center;gap:4px;">
+                  <span style="font-size:0.62rem;color:#c084fc;font-style:italic;" x-text="adSceneTypingName + ' is typing'"></span>
+                  <span class="scene-typing-dots"><span></span><span></span><span></span></span>
+                </div>
+                <div x-show="!adSceneTyping" style="font-size:0.6rem;color:rgba(255,255,255,0.3);" x-text="_adScenario(adActiveScene.scenario_key)?.title || ''"></div>
+              </div>
+              <button class="scene-header-info" @click.stop="adSceneShowInfo=!adSceneShowInfo">i</button>
+            </div>
+
+            <!-- Sin meter -->
+            <div class="scene-sin-bar">
+              <div class="scene-sin-fill" :style="'width:' + Math.min(adSinMeter, 100) + '%'"></div>
+            </div>
+
+            <!-- Info panel (toggle) -->
+            <div x-show="adSceneShowInfo" x-transition class="scene-info-panel">
+              <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Your character</div>
+              <div style="font-size:0.95rem;font-weight:700;color:#c084fc;margin-bottom:4px;" x-text="myIdentity==='J' ? adActiveScene.char_j : adActiveScene.char_a"></div>
+              <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);font-style:italic;margin-bottom:10px;" x-text="'Secret: ' + (myIdentity==='J' ? adActiveScene.secret_j : adActiveScene.secret_a)"></div>
+              <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Premise</div>
+              <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);line-height:1.4;margin-bottom:14px;" x-text="_adScenario(adActiveScene.scenario_key)?.premise || ''"></div>
+              <button @click="endScene()" style="width:100%;padding:10px;border-radius:12px;background:rgba(232,121,149,0.1);border:1px solid rgba(232,121,149,0.2);color:#e87995;font-size:0.75rem;font-weight:600;cursor:pointer;">End Scene (Burn or Archive)</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="ad-scene-messages" class="scene-messages">
+              <template x-for="msg in adSceneMessages" :key="msg.id">
+                <div>
+                  <!-- System / director / twist messages -->
+                  <template x-if="msg.is_system">
+                    <div :class="'scene-system-msg' + (msg.msg_type==='twist' ? ' twist-msg' : ' director')">
+                      <template x-if="msg.msg_type==='twist'"><span>⚡ </span></template>
+                      <template x-if="msg.msg_type==='director'"><span>🎬 </span></template>
+                      <span x-text="msg.message"></span>
+                    </div>
+                  </template>
+
+                  <!-- User messages as bubbles -->
+                  <template x-if="!msg.is_system">
+                    <div style="display:flex;" :style="msg.from_person === myIdentity ? 'justify-content:flex-end;' : 'justify-content:flex-start;'">
+                      <div :class="'scene-bubble ' + (msg.from_person === myIdentity ? 'scene-bubble-me' : 'scene-bubble-them') + (msg.msg_type==='confess' ? ' scene-bubble-confess' : '') + (msg.msg_type==='action' ? ' scene-bubble-action' : '') + (msg.msg_type==='whisper' ? ' scene-bubble-whisper' : '')"
+                           @dblclick.stop="if(msg.from_person !== myIdentity) adSceneReacting = (adSceneReacting===msg.id ? null : msg.id)"
+                           @touchstart.passive="msg._ts=Date.now()" @touchend="if(msg.from_person !== myIdentity && Date.now()-msg._ts>400){$event.preventDefault();adSceneReacting=(adSceneReacting===msg.id?null:msg.id)}">
+
+                        <div class="scene-bubble-char" x-text="msg.from_person === 'J' ? adActiveScene.char_j : adActiveScene.char_a"></div>
+                        <template x-if="msg.msg_type==='confess'">
+                          <div style="font-size:0.6rem;color:#e87995;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">confesses...</div>
+                        </template>
+                        <div x-text="(msg.msg_type==='action' ? '* ' : '') + msg.message"></div>
+
+                        <!-- Reactions display -->
+                        <div x-show="msg.reactions" class="scene-bubble-reactions" x-text="msg.reactions"></div>
+
+                        <!-- Reaction picker (only on partner messages) -->
+                        <template x-if="adSceneReacting === msg.id && msg.from_person !== myIdentity">
+                          <div class="scene-reaction-picker" @click.stop>
+                            <template x-for="e in ['🔥','😈','🫠','💀','💋']" :key="e">
+                              <span class="scene-reaction-emoji" @click="reactToMsg(msg.id, e)" x-text="e"></span>
+                            </template>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <!-- Typing indicator bubble -->
+              <div x-show="adSceneTyping" style="display:flex;justify-content:flex-start;">
+                <div class="scene-bubble scene-bubble-them" style="padding:10px 18px;">
+                  <span class="scene-typing-dots"><span></span><span></span><span></span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input bar -->
+            <div class="scene-input-bar" style="padding-bottom: max(10px, env(safe-area-inset-bottom));">
+              <button class="scene-mode-btn" @click="cycleMsgType()" :title="'Mode: ' + adMsgType"
+                      x-text="adMsgType==='dialogue' ? '💬' : (adMsgType==='action' ? '✋' : (adMsgType==='whisper' ? '👁️' : '🔥'))"></button>
+              <input type="text" x-model="adMsgText" maxlength="500"
+                     :placeholder="adMsgType==='dialogue' ? 'Say something...' : (adMsgType==='action' ? 'Describe what you do...' : (adMsgType==='whisper' ? 'Think (hidden until end)...' : 'Confess something...'))"
+                     @input="sceneTypingPing()" @keydown.enter="sendSceneMsg()">
+              <button class="scene-send-btn" @click="sendSceneMsg()" :disabled="!adMsgText.trim()">➤</button>
+            </div>
+
+            <!-- End scene overlay -->
+            <template x-if="adSceneEndMenu">
+              <div class="scene-end-overlay" @click.self="adSceneEndMenu=false">
+                <div class="scene-end-card">
+                  <div style="font-size:1.5rem;margin-bottom:8px;">🎭</div>
+                  <div style="font-size:1rem;font-weight:700;color:#e8e4f0;margin-bottom:4px;">End this scene?</div>
+                  <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-bottom:16px;">Choose what happens to the conversation</div>
+                  <button class="scene-end-btn burn" @click="burnScene()">🔥 Burn it — delete forever</button>
+                  <button class="scene-end-btn archive" @click="archiveScene()">📦 Archive to Vault</button>
+                  <button class="scene-end-btn cancel" @click="adSceneEndMenu=false" style="margin-top:6px;">Keep going</button>
+                </div>
+              </div>
+            </template>
+
+            <!-- Post-scene summary overlay -->
+            <template x-if="adSceneSummary">
+              <div class="scene-end-overlay">
+                <div class="scene-summary-card">
+                  <div style="font-size:2rem;margin-bottom:8px;">😈</div>
+                  <div style="font-size:1rem;font-weight:700;color:#e8e4f0;margin-bottom:14px;">Scene Complete</div>
+                  <div style="display:flex;justify-content:center;gap:20px;margin-bottom:16px;">
+                    <div style="text-align:center;">
+                      <div style="font-size:1.4rem;font-weight:700;color:#c084fc;" x-text="adSceneSummary.messages"></div>
+                      <div style="font-size:0.6rem;color:rgba(255,255,255,0.4);">messages</div>
+                    </div>
+                    <div style="text-align:center;">
+                      <div style="font-size:1.4rem;font-weight:700;color:#e87995;" x-text="adSceneSummary.reactions"></div>
+                      <div style="font-size:0.6rem;color:rgba(255,255,255,0.4);">🔥 reactions</div>
+                    </div>
+                    <div style="text-align:center;">
+                      <div style="font-size:1.4rem;font-weight:700;color:#f0c27f;" x-text="adSceneSummary.sinLevel + '%'"></div>
+                      <div style="font-size:0.6rem;color:rgba(255,255,255,0.4);">sin meter</div>
+                    </div>
+                  </div>
+                  <div x-show="adSceneSummary.boldest" style="margin-bottom:16px;padding:10px 14px;border-radius:14px;background:rgba(232,121,149,0.08);border:1px solid rgba(232,121,149,0.15);">
+                    <div style="font-size:0.6rem;color:#e87995;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Boldest moment</div>
+                    <div style="font-size:0.8rem;color:#e8e4f0;font-style:italic;" x-text="adSceneSummary.boldest"></div>
+                  </div>
+                  <button class="scene-end-btn archive" @click="adSceneSummary=null; adPage='home';">Done</button>
+                </div>
+              </div>
+            </template>
+
+          </div>
+        </template>
 
         <!-- ── MODULE 2: INTERCEPTED DIARY ── -->
-        <div x-show="adPage==='diary'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'">← Back</button>
-            <div style="font-size:1rem;font-weight:700;color:var(--fg);">📖 Intercepted Diary</div>
-          </div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Write secret entries. Lock them behind a dare. Your partner must complete the dare to read.</div>
-
-          <!-- Write new entry -->
-          <div class="ad-diary-write" style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:16px;padding:14px;margin-bottom:16px;">
-            <div style="font-size:0.7rem;color:#c084fc;font-weight:600;margin-bottom:8px;">Write a new entry</div>
-            <textarea x-model="adDiaryText" placeholder="Dear diary, tonight I wanted..." rows="3" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.85rem;resize:vertical;"></textarea>
-            <input type="text" x-model="adDiaryTeaser" placeholder="Teaser (what they see before unlocking)..." maxlength="100" style="width:100%;margin-top:8px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;">
-            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
-              <select x-model="adDiaryDareType" style="padding:8px 12px;border-radius:10px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.8rem;">
-                <option value="truth">Truth dare</option>
-                <option value="action">Action dare</option>
-                <option value="photo">Photo dare</option>
-              </select>
-              <input type="text" x-model="adDiaryDare" :placeholder="adDiaryDareType==='truth' ? 'e.g. Tell me your biggest fantasy...' : (adDiaryDareType==='photo' ? 'e.g. Send a photo in red...' : 'e.g. Give me a 2-minute massage...')" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;">
+        <template x-if="adPage==='diary'">
+        <div class="ad-module-fullscreen">
+          <div class="ad-fs-header">
+            <button class="ad-fs-back" @click="adPage='home'">←</button>
+            <div>
+              <div class="ad-fs-title">Intercepted Diary</div>
+              <div class="ad-fs-subtitle">Write. Lock. Dare to read.</div>
             </div>
-            <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(120,40,180,0.3),rgba(232,121,149,0.2));border:none;" @click="createDiaryEntry()" :disabled="!adDiaryText.trim() || !adDiaryDare.trim()">Seal Entry 🔒</button>
           </div>
-
-          <!-- Diary feed -->
-          <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Diary Entries</div>
-          <template x-if="adDiary.length === 0">
-            <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem;">No entries yet. Be the first to write.</div>
-          </template>
-          <template x-for="d in adDiary" :key="d.id">
-            <div class="ad-diary-card">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                <div style="font-size:0.65rem;color:#c084fc;font-weight:600;" x-text="d.author === myIdentity ? 'Your entry' : (_partnerName() + '\\'s entry')"></div>
-                <div style="font-size:0.6rem;padding:2px 8px;border-radius:8px;" :style="d.status==='locked' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : 'background:rgba(107,200,151,0.12);color:var(--mint);'" x-text="d.status==='locked' ? '🔒 Sealed' : '📖 Opened'"></div>
+          <div class="ad-fs-body">
+            <div class="ad-fs-section">
+              <div class="ad-fs-label">New Entry</div>
+              <textarea x-model="adDiaryText" placeholder="Dear diary, tonight I wanted..." rows="3" class="ad-fs-input" style="resize:vertical;height:auto;"></textarea>
+              <input type="text" x-model="adDiaryTeaser" placeholder="Teaser (what they see before unlocking)..." maxlength="100" class="ad-fs-input">
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                <select x-model="adDiaryDareType" class="ad-fs-select">
+                  <option value="truth">Truth dare</option>
+                  <option value="action">Action dare</option>
+                  <option value="photo">Photo dare</option>
+                </select>
+                <input type="text" x-model="adDiaryDare" :placeholder="adDiaryDareType==='truth' ? 'e.g. Tell me your biggest fantasy...' : (adDiaryDareType==='photo' ? 'e.g. Send a photo in red...' : 'e.g. Give me a 2-minute massage...')" class="ad-fs-input" style="flex:1;margin-bottom:0;">
               </div>
-
-              <!-- Author sees their own entry -->
-              <template x-if="d.author === myIdentity">
-                <div>
-                  <div style="font-size:0.85rem;color:var(--fg);line-height:1.5;white-space:pre-wrap;" x-text="d.entry_text"></div>
-                  <div style="margin-top:8px;font-size:0.7rem;color:var(--muted);">Dare: <span x-text="d.unlock_dare"></span></div>
-                </div>
-              </template>
-
-              <!-- Partner sees teaser + dare gate if locked -->
-              <template x-if="d.author !== myIdentity && d.status === 'locked'">
-                <div>
-                  <div style="font-size:0.92rem;color:var(--fg);font-style:italic;line-height:1.5;" x-text="'\"' + d.teaser + '...\"'"></div>
-                  <div class="ad-diary-dare-gate" style="margin-top:12px;background:rgba(232,121,149,0.06);border:1px solid rgba(232,121,149,0.15);border-radius:12px;padding:12px;">
-                    <div style="font-size:0.7rem;color:var(--rose);font-weight:600;margin-bottom:4px;" x-text="(d.dare_type==='truth' ? '🔥 Truth Dare' : (d.dare_type==='photo' ? '📸 Photo Dare' : '✋ Action Dare'))"></div>
-                    <div style="font-size:0.85rem;color:var(--fg);margin-bottom:10px;" x-text="d.unlock_dare"></div>
-                    <button class="btn" style="width:100%;padding:10px;border-radius:12px;border-color:rgba(232,121,149,0.3);color:var(--rose);" @click="unlockDiary(d.id)">I did the dare — unlock entry 🔓</button>
-                  </div>
-                </div>
-              </template>
-
-              <!-- Partner sees full entry if unlocked -->
-              <template x-if="d.author !== myIdentity && d.status === 'unlocked'">
-                <div>
-                  <div class="ad-diary-reveal" style="font-size:0.85rem;color:var(--fg);line-height:1.5;white-space:pre-wrap;" x-text="d.entry_text"></div>
-                </div>
-              </template>
+              <button class="ad-fs-btn-primary" @click="createDiaryEntry()" :disabled="!adDiaryText.trim() || !adDiaryDare.trim()">Seal Entry</button>
             </div>
-          </template>
-        </div>
 
-        <!-- ── MODULE 3: THE APPLICATION ── -->
-        <div x-show="adPage==='classifieds'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'">← Back</button>
-            <div style="font-size:1rem;font-weight:700;color:var(--fg);">📋 The Application</div>
-          </div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Post character ads. Apply blindly. Reveal who you hired.</div>
-
-          <!-- Tab bar: Board / Post / My ads -->
-          <div style="display:flex;gap:4px;margin-bottom:14px;">
-            <button :class="['ad-msg-type-btn', adClassifiedTab==='board' ? 'active' : '']" @click="adClassifiedTab='board'">Board</button>
-            <button :class="['ad-msg-type-btn', adClassifiedTab==='post' ? 'active' : '']" @click="adClassifiedTab='post'">Post Ad</button>
-          </div>
-
-          <!-- Board view -->
-          <div x-show="adClassifiedTab==='board'">
-            <template x-if="adClassifieds.filter(c=>c.posted_by !== myIdentity && c.status==='open').length === 0">
-              <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem;">No open listings. Tell your partner to post one!</div>
+            <div class="ad-fs-divider">Entries</div>
+            <template x-if="adDiary.length === 0">
+              <div class="ad-fs-empty">No entries yet. Be the first to write.</div>
             </template>
-            <template x-for="c in adClassifieds" :key="c.id">
-              <div class="ad-classified-card" x-show="c.status !== 'draft'">
-                <div style="display:flex;align-items:center;justify-content:space-between;">
-                  <div style="font-size:0.95rem;font-weight:700;color:var(--fg);" x-text="c.ad_title"></div>
-                  <div style="font-size:0.58rem;padding:2px 8px;border-radius:8px;" :style="c.status==='open' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : (c.status==='applied' ? 'background:rgba(240,194,127,0.12);color:var(--gold);' : 'background:rgba(107,200,151,0.12);color:var(--mint);')" x-text="c.status==='open' ? 'Open' : (c.status==='applied' ? 'Applied' : (c.hired ? 'Hired!' : 'Revealed'))"></div>
+            <template x-for="d in adDiary" :key="d.id">
+              <div class="ad-fs-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div style="font-size:0.65rem;color:#c084fc;font-weight:600;" x-text="d.author === myIdentity ? 'Your entry' : (_partnerName() + '\'s entry')"></div>
+                  <span class="ad-fs-badge" :style="d.status==='locked' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : 'background:rgba(107,200,151,0.1);color:#6bc897;'" x-text="d.status==='locked' ? 'Sealed' : 'Opened'"></span>
                 </div>
-                <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;line-height:1.4;" x-text="c.ad_body"></div>
-                <template x-if="c.requirements">
-                  <div style="font-size:0.7rem;color:var(--rose);margin-top:6px;">Requirements: <span x-text="c.requirements"></span></div>
-                </template>
-
-                <!-- Apply (if it's partner's ad and still open) -->
-                <template x-if="c.posted_by !== myIdentity && c.status === 'open'">
-                  <div style="margin-top:12px;">
-                    <input type="text" x-model="adClassifiedCharName" placeholder="Your character name..." maxlength="50" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;margin-bottom:6px;">
-                    <textarea x-model="adClassifiedAppText" placeholder="Why should they hire you? Stay in character..." rows="2" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;resize:vertical;"></textarea>
-                    <button class="btn" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border-color:rgba(120,40,180,0.3);color:#c084fc;" @click="applyClassified(c.id)" :disabled="!adClassifiedCharName.trim() || !adClassifiedAppText.trim()">Submit Application</button>
+                <template x-if="d.author === myIdentity">
+                  <div>
+                    <div style="font-size:0.88rem;color:#e8e4f0;line-height:1.55;white-space:pre-wrap;" x-text="d.entry_text"></div>
+                    <div style="margin-top:10px;font-size:0.7rem;color:rgba(255,255,255,0.3);">Dare: <span style="color:rgba(255,255,255,0.5);" x-text="d.unlock_dare"></span></div>
                   </div>
                 </template>
-
-                <!-- View application (if your ad and someone applied) -->
-                <template x-if="c.posted_by === myIdentity && c.status === 'applied'">
-                  <div style="margin-top:12px;background:rgba(240,194,127,0.06);border:1px solid rgba(240,194,127,0.15);border-radius:12px;padding:12px;">
-                    <div style="font-size:0.68rem;color:var(--gold);font-weight:600;margin-bottom:4px;">Application received!</div>
-                    <div style="font-size:0.82rem;color:var(--fg);font-style:italic;" x-text="c.application_text"></div>
-                    <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">Applicant: <span style="color:#c084fc;font-weight:600;" x-text="c.applicant_name"></span></div>
-                    <div style="display:flex;gap:8px;margin-top:10px;">
-                      <button class="btn" style="flex:1;padding:10px;border-radius:12px;border-color:rgba(107,200,151,0.3);color:var(--mint);" @click="hireClassified(c.id, true)">Hire!</button>
-                      <button class="btn" style="flex:1;padding:10px;border-radius:12px;border-color:rgba(232,121,149,0.3);color:var(--rose);" @click="revealClassified(c.id)">Reveal Only</button>
+                <template x-if="d.author !== myIdentity && d.status === 'locked'">
+                  <div>
+                    <div style="font-size:0.95rem;color:#e8e4f0;font-style:italic;line-height:1.5;opacity:0.8;" x-text="'\"' + d.teaser + '...\"'"></div>
+                    <div style="margin-top:14px;background:rgba(232,121,149,0.06);border:1px solid rgba(232,121,149,0.12);border-radius:16px;padding:16px;">
+                      <div style="font-size:0.62rem;color:#e87995;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;" x-text="(d.dare_type==='truth' ? 'TRUTH DARE' : (d.dare_type==='photo' ? 'PHOTO DARE' : 'ACTION DARE'))"></div>
+                      <div style="font-size:0.88rem;color:#e8e4f0;margin-bottom:14px;line-height:1.45;" x-text="d.unlock_dare"></div>
+                      <button style="width:100%;padding:13px;border-radius:14px;background:rgba(232,121,149,0.12);border:1px solid rgba(232,121,149,0.2);color:#e87995;font-size:0.85rem;font-weight:600;cursor:pointer;" @click="unlockDiary(d.id)">I did the dare — unlock</button>
                     </div>
                   </div>
                 </template>
-
-                <!-- Hired / revealed result -->
-                <template x-if="c.status === 'revealed' || c.status === 'hired'">
-                  <div style="margin-top:10px;font-size:0.78rem;color:var(--mint);" x-show="c.hired" x-text="(c.applicant_name || 'Someone') + ' was hired!'"></div>
+                <template x-if="d.author !== myIdentity && d.status === 'unlocked'">
+                  <div style="font-size:0.88rem;color:#e8e4f0;line-height:1.55;white-space:pre-wrap;" x-text="d.entry_text"></div>
                 </template>
               </div>
             </template>
           </div>
-
-          <!-- Post ad view -->
-          <div x-show="adClassifiedTab==='post'">
-            <div style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:16px;padding:14px;">
-              <div style="font-size:0.7rem;color:#c084fc;font-weight:600;margin-bottom:8px;">Create a character listing</div>
-              <input type="text" x-model="adClassifiedTitle" placeholder="Ad title (e.g. Seeking a co-pilot for tonight...)" maxlength="100" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.85rem;margin-bottom:6px;">
-              <input type="text" x-model="adClassifiedCharName" placeholder="Your character name" maxlength="50" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;margin-bottom:6px;">
-              <textarea x-model="adClassifiedBody" placeholder="Describe the role, the scenario, the vibe..." rows="3" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;resize:vertical;"></textarea>
-              <input type="text" x-model="adClassifiedReqs" placeholder="Requirements (optional — e.g. Must wear black)" maxlength="200" style="width:100%;margin-top:6px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;">
-              <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(120,40,180,0.3),rgba(232,121,149,0.2));border:none;" @click="postClassified()" :disabled="!adClassifiedTitle.trim() || !adClassifiedBody.trim()">Post Listing 📋</button>
-            </div>
-          </div>
         </div>
+        </template>
 
-        <!-- ── MODULE 4: SCENE NEGOTIATOR ── -->
-        <div x-show="adPage==='negotiator'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'; adActiveContract=null;">← Back</button>
-            <div style="font-size:1rem;font-weight:700;color:var(--fg);">📜 Scene Negotiator</div>
+        <!-- ── MODULE 3: THE APPLICATION ── -->
+        <template x-if="adPage==='classifieds'">
+        <div class="ad-module-fullscreen">
+          <div class="ad-fs-header">
+            <button class="ad-fs-back" @click="adPage='home'">←</button>
+            <div>
+              <div class="ad-fs-title">The Application</div>
+              <div class="ad-fs-subtitle">Post ads. Apply in character.</div>
+            </div>
           </div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Sort acts into zones. Reveal preferences together. Sign the contract.</div>
-
-          <!-- List of contracts or active contract -->
-          <div x-show="!adActiveContract">
-            <!-- Create new contract -->
-            <div style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:16px;padding:14px;margin-bottom:16px;">
-              <div style="font-size:0.7rem;color:#c084fc;font-weight:600;margin-bottom:8px;">New Contract</div>
-              <input type="text" x-model="adContractTitle" placeholder="Contract title (e.g. The Friday Night Rules)" maxlength="100" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.85rem;margin-bottom:6px;">
-              <div style="display:flex;gap:6px;">
-                <input type="text" x-model="adContractSafeword" placeholder="Safeword" maxlength="30" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;">
-                <input type="text" x-model="adContractDuration" placeholder="Duration (e.g. 2h)" maxlength="20" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;">
-              </div>
-              <input type="text" x-model="adContractSetting" placeholder="Setting (e.g. bedroom, hotel, anywhere)" maxlength="100" style="width:100%;margin-top:6px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;">
-              <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(120,40,180,0.3),rgba(232,121,149,0.2));border:none;" @click="createContract()" :disabled="!adContractTitle.trim()">Create Contract 📜</button>
+          <div class="ad-fs-body">
+            <div class="ad-fs-tabs">
+              <button class="ad-fs-tab" :class="adClassifiedTab==='board' ? 'active' : ''" @click="adClassifiedTab='board'">Board</button>
+              <button class="ad-fs-tab" :class="adClassifiedTab==='post' ? 'active' : ''" @click="adClassifiedTab='post'">Post Ad</button>
             </div>
 
-            <!-- Contract list -->
-            <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Contracts</div>
-            <template x-if="adContracts.length === 0">
-              <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem;">No contracts yet.</div>
-            </template>
-            <template x-for="ct in adContracts" :key="ct.id">
-              <div class="ad-classified-card" @click="openContract(ct.id)">
-                <div style="display:flex;align-items:center;justify-content:space-between;">
-                  <div style="font-size:0.92rem;font-weight:700;color:var(--fg);" x-text="ct.title"></div>
-                  <div style="font-size:0.58rem;padding:2px 8px;border-radius:8px;" :style="ct.status==='draft' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : (ct.status==='signed' ? 'background:rgba(107,200,151,0.12);color:var(--mint);' : 'background:rgba(240,194,127,0.12);color:var(--gold);')" x-text="ct.status==='draft' ? 'Draft' : (ct.status==='signed' ? 'Signed' : 'Negotiating')"></div>
+            <div x-show="adClassifiedTab==='board'">
+              <template x-if="adClassifieds.filter(c=>c.status !== 'draft').length === 0">
+                <div class="ad-fs-empty">No listings yet. Post the first one!</div>
+              </template>
+              <template x-for="c in adClassifieds" :key="c.id">
+                <div x-show="c.status !== 'draft'" class="ad-fs-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="font-size:0.95rem;font-weight:700;color:#e8e4f0;" x-text="c.ad_title"></div>
+                    <span class="ad-fs-badge" :style="c.status==='open' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : (c.status==='applied' ? 'background:rgba(240,194,127,0.1);color:#f0c27f;' : 'background:rgba(107,200,151,0.1);color:#6bc897;')" x-text="c.status==='open' ? 'OPEN' : (c.status==='applied' ? 'APPLIED' : (c.hired ? 'HIRED' : 'REVEALED'))"></span>
+                  </div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);margin-top:8px;line-height:1.5;" x-text="c.ad_body"></div>
+                  <template x-if="c.requirements">
+                    <div style="font-size:0.72rem;color:#e87995;margin-top:8px;opacity:0.8;">Requirements: <span x-text="c.requirements"></span></div>
+                  </template>
+                  <template x-if="c.posted_by !== myIdentity && c.status === 'open'">
+                    <div style="margin-top:16px;">
+                      <input type="text" x-model="adClassifiedCharName" placeholder="Your character name..." maxlength="50" class="ad-fs-input">
+                      <textarea x-model="adClassifiedAppText" placeholder="Why should they hire you? Stay in character..." rows="2" class="ad-fs-input" style="resize:vertical;height:auto;"></textarea>
+                      <button style="width:100%;padding:13px;border-radius:14px;background:rgba(120,40,180,0.12);border:1px solid rgba(120,40,180,0.2);color:#c084fc;font-size:0.85rem;font-weight:600;cursor:pointer;" @click="applyClassified(c.id)" :disabled="!adClassifiedCharName.trim() || !adClassifiedAppText.trim()">Submit Application</button>
+                    </div>
+                  </template>
+                  <template x-if="c.posted_by === myIdentity && c.status === 'applied'">
+                    <div style="margin-top:16px;background:rgba(240,194,127,0.05);border:1px solid rgba(240,194,127,0.12);border-radius:16px;padding:16px;">
+                      <div class="ad-fs-label" style="color:#f0c27f;">Application Received</div>
+                      <div style="font-size:0.85rem;color:#e8e4f0;font-style:italic;line-height:1.45;" x-text="c.application_text"></div>
+                      <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:8px;">Applicant: <span style="color:#c084fc;font-weight:600;" x-text="c.applicant_name"></span></div>
+                      <div style="display:flex;gap:8px;margin-top:14px;">
+                        <button style="flex:1;padding:13px;border-radius:14px;background:rgba(107,200,151,0.1);border:1px solid rgba(107,200,151,0.2);color:#6bc897;font-weight:600;font-size:0.85rem;cursor:pointer;" @click="hireClassified(c.id, true)">Hire!</button>
+                        <button style="flex:1;padding:13px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.5);font-weight:600;font-size:0.85rem;cursor:pointer;" @click="revealClassified(c.id)">Reveal Only</button>
+                      </div>
+                    </div>
+                  </template>
+                  <template x-if="(c.status === 'revealed' || c.status === 'hired') && c.hired">
+                    <div style="margin-top:10px;font-size:0.82rem;color:#6bc897;font-weight:600;" x-text="(c.applicant_name || 'Someone') + ' was hired!'"></div>
+                  </template>
                 </div>
-                <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;" x-show="ct.setting" x-text="'Setting: ' + ct.setting"></div>
-                <div style="display:flex;gap:12px;margin-top:6px;">
-                  <div style="font-size:0.65rem;color:var(--muted);" x-show="ct.safeword" x-text="'🛑 ' + ct.safeword"></div>
-                  <div style="font-size:0.65rem;color:var(--muted);" x-show="ct.duration" x-text="'⏱️ ' + ct.duration"></div>
-                </div>
-                <div style="display:flex;gap:8px;margin-top:8px;">
-                  <div style="font-size:0.6rem;padding:2px 8px;border-radius:8px;" :style="ct.signed_j ? 'background:rgba(107,200,151,0.12);color:var(--mint);' : 'background:rgba(255,255,255,0.04);color:var(--muted);'" x-text="ct.signed_j ? 'J signed' : 'J unsigned'"></div>
-                  <div style="font-size:0.6rem;padding:2px 8px;border-radius:8px;" :style="ct.signed_a ? 'background:rgba(107,200,151,0.12);color:var(--mint);' : 'background:rgba(255,255,255,0.04);color:var(--muted);'" x-text="ct.signed_a ? 'A signed' : 'A unsigned'"></div>
-                </div>
-              </div>
-            </template>
-          </div>
-
-          <!-- Active contract detail -->
-          <div x-show="adActiveContract">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <button class="btn btn-sm" style="padding:6px 12px;" @click="adActiveContract=null">← Contracts</button>
-              <div style="flex:1;">
-                <div style="font-size:0.92rem;font-weight:700;color:var(--fg);" x-text="adActiveContract?.title"></div>
-                <div style="font-size:0.62rem;color:var(--muted);" x-text="[adActiveContract?.setting, adActiveContract?.duration].filter(Boolean).join(' · ')"></div>
-              </div>
-              <template x-if="adActiveContract?.status !== 'signed'">
-                <button class="btn btn-sm" style="padding:6px 12px;border-color:rgba(107,200,151,0.3);color:var(--mint);font-size:0.72rem;" @click="signContract()">Sign ✍️</button>
               </template>
             </div>
 
-            <!-- Add acts -->
-            <div style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:14px;padding:10px 14px;margin-bottom:12px;">
-              <div style="display:flex;gap:6px;">
-                <input type="text" x-model="adNewActEmoji" placeholder="Emoji" maxlength="4" style="width:50px;padding:8px;border-radius:10px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:1rem;text-align:center;">
-                <input type="text" x-model="adNewAct" placeholder="Add an act (e.g. blindfolds, role reversal)" maxlength="80" style="flex:1;padding:8px 14px;border-radius:10px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;" @keydown.enter="addContractItem()">
-                <button class="btn btn-sm" style="padding:8px 14px;border-color:rgba(120,40,180,0.3);color:#c084fc;" @click="addContractItem()" :disabled="!adNewAct.trim()">+</button>
+            <div x-show="adClassifiedTab==='post'">
+              <div class="ad-fs-section">
+                <div class="ad-fs-label">Create Listing</div>
+                <input type="text" x-model="adClassifiedTitle" placeholder="Ad title (e.g. Seeking a co-pilot for tonight...)" maxlength="100" class="ad-fs-input">
+                <input type="text" x-model="adClassifiedCharName" placeholder="Your character name" maxlength="50" class="ad-fs-input">
+                <textarea x-model="adClassifiedBody" placeholder="Describe the role, the scenario, the vibe..." rows="3" class="ad-fs-input" style="resize:vertical;height:auto;"></textarea>
+                <input type="text" x-model="adClassifiedReqs" placeholder="Requirements (optional)" maxlength="200" class="ad-fs-input">
+                <button class="ad-fs-btn-primary" @click="postClassified()" :disabled="!adClassifiedTitle.trim() || !adClassifiedBody.trim()">Post Listing</button>
               </div>
-            </div>
-
-            <!-- Act items with zone sorting -->
-            <template x-if="adContractItems.length === 0">
-              <div style="text-align:center;padding:20px;color:var(--muted);font-size:0.82rem;">Add acts to sort into zones.</div>
-            </template>
-            <template x-for="item in adContractItems" :key="item.id">
-              <div class="ad-contract-item">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                  <span style="font-size:1.2rem;" x-text="item.act_emoji || '🎯'"></span>
-                  <span style="font-size:0.88rem;font-weight:600;color:var(--fg);" x-text="item.act_label"></span>
-                </div>
-                <!-- Zone buttons for current user -->
-                <div style="display:flex;gap:6px;">
-                  <div style="font-size:0.62rem;color:var(--muted);align-self:center;width:28px;" x-text="'You:'"></div>
-                  <button :class="['ad-zone-btn', _myZone(item)==='green' ? 'zone-green active' : 'zone-green']" @click="setZone(item.id, 'green')">Yes</button>
-                  <button :class="['ad-zone-btn', _myZone(item)==='yellow' ? 'zone-yellow active' : 'zone-yellow']" @click="setZone(item.id, 'yellow')">Maybe</button>
-                  <button :class="['ad-zone-btn', _myZone(item)==='red' ? 'zone-red active' : 'zone-red']" @click="setZone(item.id, 'red')">No</button>
-                </div>
-                <!-- Partner's zone (revealed only when both have voted) -->
-                <div style="margin-top:6px;" x-show="_partnerZone(item) !== null">
-                  <div style="display:flex;gap:6px;align-items:center;">
-                    <div style="font-size:0.62rem;color:var(--muted);width:28px;" x-text="_partnerName().substring(0,4) + ':'"></div>
-                    <div style="font-size:0.72rem;padding:3px 10px;border-radius:8px;font-weight:600;" :style="_partnerZone(item)==='green' ? 'background:rgba(107,200,151,0.15);color:var(--mint);' : (_partnerZone(item)==='yellow' ? 'background:rgba(240,194,127,0.15);color:var(--gold);' : 'background:rgba(232,121,149,0.15);color:var(--rose);')" x-text="_partnerZone(item)==='green' ? 'Yes' : (_partnerZone(item)==='yellow' ? 'Maybe' : 'No')"></div>
-                  </div>
-                </div>
-                <div style="margin-top:6px;font-size:0.62rem;color:var(--muted);font-style:italic;" x-show="_partnerZone(item) === null && _myZone(item)">Waiting for partner's vote...</div>
-              </div>
-            </template>
-
-            <!-- Sign status -->
-            <div style="margin-top:16px;text-align:center;" x-show="adActiveContract?.status === 'signed'">
-              <div style="font-size:1.4rem;margin-bottom:4px;">✍️</div>
-              <div style="font-size:0.85rem;color:var(--mint);font-weight:700;">Contract Signed</div>
-              <div style="font-size:0.7rem;color:var(--muted);">Both partners agreed. Have fun.</div>
             </div>
           </div>
         </div>
+        </template>
 
-        <!-- ── MODULE 5: ALTER-EGO MATCH ── -->
-        <div x-show="adPage==='alterego'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'">← Back</button>
-            <div style="font-size:1rem;font-weight:700;color:var(--fg);">💘 Alter-Ego Match</div>
+        <!-- ── MODULE 4: SCENE NEGOTIATOR ── -->
+        <template x-if="adPage==='negotiator'">
+        <div class="ad-module-fullscreen">
+          <div class="ad-fs-header">
+            <button class="ad-fs-back" @click="adPage='home'; adActiveContract=null;">←</button>
+            <div style="flex:1;">
+              <div class="ad-fs-title" x-text="adActiveContract ? adActiveContract.title : 'Scene Negotiator'"></div>
+              <div class="ad-fs-subtitle" x-text="adActiveContract ? [adActiveContract.setting, adActiveContract.duration].filter(Boolean).join(' · ') : 'Sort acts. Reveal together. Sign.'"></div>
+            </div>
+            <template x-if="adActiveContract && adActiveContract.status !== 'signed'">
+              <button style="padding:9px 18px;border-radius:14px;background:rgba(107,200,151,0.1);border:1px solid rgba(107,200,151,0.2);color:#6bc897;font-size:0.75rem;font-weight:600;cursor:pointer;" @click="signContract()">Sign</button>
+            </template>
           </div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Create fake personas. Swipe on each other's alter-egos. Match to play.</div>
+          <div class="ad-fs-body">
 
-          <!-- Tab: Create / Swipe / Matches -->
-          <div style="display:flex;gap:4px;margin-bottom:14px;">
-            <button :class="['ad-msg-type-btn', adClassifiedTab==='create_persona' ? 'active' : '']" @click="adClassifiedTab='create_persona'">Create</button>
-            <button :class="['ad-msg-type-btn', adClassifiedTab==='swipe' ? 'active' : '']" @click="adClassifiedTab='swipe'; loadSwipeProfiles()">Swipe</button>
-            <button :class="['ad-msg-type-btn', adClassifiedTab==='matches' ? 'active' : '']" @click="adClassifiedTab='matches'; loadMatches()">Matches</button>
-          </div>
-
-          <!-- Create persona -->
-          <div x-show="adClassifiedTab==='create_persona'">
-            <div style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:16px;padding:14px;margin-bottom:14px;">
-              <div style="font-size:0.7rem;color:#c084fc;font-weight:600;margin-bottom:8px;">Build your alter-ego</div>
-              <div style="display:flex;gap:6px;margin-bottom:6px;">
-                <input type="text" x-model="adProfileEmoji" placeholder="Emoji" maxlength="4" style="width:50px;padding:10px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:1.1rem;text-align:center;">
-                <input type="text" x-model="adProfileName" placeholder="Persona name" maxlength="40" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.85rem;">
-              </div>
-              <input type="text" x-model="adProfileTagline" placeholder="Tagline (e.g. 'Trouble in a good way')" maxlength="80" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;margin-bottom:6px;">
-              <textarea x-model="adProfileBio" placeholder="Bio — who is this persona? What do they want?" rows="3" style="width:100%;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.82rem;resize:vertical;margin-bottom:6px;"></textarea>
-              <div style="display:flex;gap:6px;margin-bottom:6px;">
-                <select x-model="adProfileVibe" style="flex:1;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.8rem;">
-                  <option value="">Vibe...</option>
-                  <option value="mysterious">Mysterious</option>
-                  <option value="dominant">Dominant</option>
-                  <option value="playful">Playful</option>
-                  <option value="romantic">Romantic</option>
-                  <option value="dangerous">Dangerous</option>
-                  <option value="innocent">Innocent</option>
-                  <option value="wild">Wild</option>
-                </select>
-                <div style="flex:1;display:flex;align-items:center;gap:8px;">
-                  <span style="font-size:0.7rem;color:var(--muted);">Heat:</span>
-                  <input type="range" x-model.number="adProfileHeat" min="1" max="8" style="flex:1;">
-                  <span style="font-size:0.75rem;" x-text="spicyHeatLabels[adProfileHeat]"></span>
+            <div x-show="!adActiveContract">
+              <div class="ad-fs-section">
+                <div class="ad-fs-label">New Contract</div>
+                <input type="text" x-model="adContractTitle" placeholder="Contract title (e.g. The Friday Night Rules)" maxlength="100" class="ad-fs-input">
+                <div style="display:flex;gap:8px;">
+                  <input type="text" x-model="adContractSafeword" placeholder="Safeword" maxlength="30" class="ad-fs-input" style="flex:1;">
+                  <input type="text" x-model="adContractDuration" placeholder="Duration" maxlength="20" class="ad-fs-input" style="flex:1;">
                 </div>
+                <input type="text" x-model="adContractSetting" placeholder="Setting (e.g. bedroom, hotel)" maxlength="100" class="ad-fs-input">
+                <button class="ad-fs-btn-primary" @click="createContract()" :disabled="!adContractTitle.trim()">Create Contract</button>
               </div>
-              <button class="btn btn-primary" style="width:100%;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(120,40,180,0.3),rgba(232,121,149,0.2));border:none;" @click="createProfile()" :disabled="!adProfileName.trim() || !adProfileBio.trim()">Create Persona 💘</button>
+
+              <div class="ad-fs-divider">Contracts</div>
+              <template x-if="adContracts.length === 0">
+                <div class="ad-fs-empty">No contracts yet.</div>
+              </template>
+              <template x-for="ct in adContracts" :key="ct.id">
+                <div class="ad-fs-card" style="cursor:pointer;" @click="openContract(ct.id)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="font-size:0.95rem;font-weight:700;color:#e8e4f0;" x-text="ct.title"></div>
+                    <span class="ad-fs-badge" :style="ct.status==='draft' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : (ct.status==='signed' ? 'background:rgba(107,200,151,0.1);color:#6bc897;' : 'background:rgba(240,194,127,0.1);color:#f0c27f;')" x-text="ct.status==='draft' ? 'DRAFT' : (ct.status==='signed' ? 'SIGNED' : 'NEGOTIATING')"></span>
+                  </div>
+                  <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);margin-top:4px;" x-show="ct.setting" x-text="ct.setting"></div>
+                  <div style="display:flex;gap:10px;margin-top:8px;">
+                    <span class="ad-fs-badge" :style="ct.signed_j ? 'background:rgba(107,200,151,0.1);color:#6bc897;' : 'background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.25);'" x-text="ct.signed_j ? 'J signed' : 'J unsigned'"></span>
+                    <span class="ad-fs-badge" :style="ct.signed_a ? 'background:rgba(107,200,151,0.1);color:#6bc897;' : 'background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.25);'" x-text="ct.signed_a ? 'A signed' : 'A unsigned'"></span>
+                  </div>
+                </div>
+              </template>
             </div>
 
-            <!-- My profiles -->
-            <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Your Alter-Egos</div>
-            <template x-for="p in adProfiles.filter(p=>p.created_by===myIdentity)" :key="p.id">
-              <div class="ad-profile-card">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <div style="font-size:2rem;" x-text="p.persona_emoji || '🎭'"></div>
+            <div x-show="adActiveContract">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <button class="ad-fs-back" style="width:32px;height:32px;font-size:0.85rem;" @click="adActiveContract=null">←</button>
+                <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);">Back to contracts</div>
+              </div>
+
+              <div class="ad-fs-section" style="padding:14px;">
+                <div style="display:flex;gap:8px;">
+                  <input type="text" x-model="adNewActEmoji" placeholder="Emoji" maxlength="4" class="ad-fs-input" style="width:52px;text-align:center;font-size:1.1rem;margin-bottom:0;">
+                  <input type="text" x-model="adNewAct" placeholder="Add an act (e.g. blindfolds)" maxlength="80" class="ad-fs-input" style="flex:1;margin-bottom:0;" @keydown.enter="addContractItem()">
+                  <button style="padding:12px 18px;border-radius:14px;background:rgba(120,40,180,0.12);border:1px solid rgba(120,40,180,0.2);color:#c084fc;font-weight:700;font-size:1rem;cursor:pointer;" @click="addContractItem()" :disabled="!adNewAct.trim()">+</button>
+                </div>
+              </div>
+
+              <template x-if="adContractItems.length === 0">
+                <div class="ad-fs-empty">Add acts to sort into zones.</div>
+              </template>
+              <template x-for="item in adContractItems" :key="item.id">
+                <div class="ad-fs-card">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                    <span style="font-size:1.3rem;" x-text="item.act_emoji || '🎯'"></span>
+                    <span style="font-size:0.9rem;font-weight:600;color:#e8e4f0;" x-text="item.act_label"></span>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <div style="font-size:0.62rem;color:rgba(255,255,255,0.3);align-self:center;width:30px;">You:</div>
+                    <button :class="['ad-zone-btn', _myZone(item)==='green' ? 'zone-green active' : 'zone-green']" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.08);color:rgba(255,255,255,0.35);" @click="setZone(item.id, 'green')">Yes</button>
+                    <button :class="['ad-zone-btn', _myZone(item)==='yellow' ? 'zone-yellow active' : 'zone-yellow']" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.08);color:rgba(255,255,255,0.35);" @click="setZone(item.id, 'yellow')">Maybe</button>
+                    <button :class="['ad-zone-btn', _myZone(item)==='red' ? 'zone-red active' : 'zone-red']" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.08);color:rgba(255,255,255,0.35);" @click="setZone(item.id, 'red')">No</button>
+                  </div>
+                  <div style="margin-top:10px;" x-show="_partnerZone(item) !== null">
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <div style="font-size:0.62rem;color:rgba(255,255,255,0.3);width:30px;" x-text="_partnerName().substring(0,4) + ':'"></div>
+                      <span class="ad-fs-badge" :style="_partnerZone(item)==='green' ? 'background:rgba(107,200,151,0.12);color:#6bc897;' : (_partnerZone(item)==='yellow' ? 'background:rgba(240,194,127,0.12);color:#f0c27f;' : 'background:rgba(232,121,149,0.12);color:#e87995;')" x-text="_partnerZone(item)==='green' ? 'Yes' : (_partnerZone(item)==='yellow' ? 'Maybe' : 'No')"></span>
+                    </div>
+                  </div>
+                  <div style="margin-top:6px;font-size:0.62rem;color:rgba(255,255,255,0.2);font-style:italic;" x-show="_partnerZone(item) === null && _myZone(item)">Waiting for partner...</div>
+                </div>
+              </template>
+
+              <div style="margin-top:24px;text-align:center;" x-show="adActiveContract?.status === 'signed'">
+                <div style="font-size:1.8rem;margin-bottom:8px;">✍️</div>
+                <div style="font-size:0.95rem;color:#6bc897;font-weight:700;">Contract Signed</div>
+                <div style="font-size:0.72rem;color:rgba(255,255,255,0.3);margin-top:4px;">Both partners agreed. Have fun.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </template>
+
+        <!-- ── MODULE 5: ALTER-EGO MATCH ── -->
+        <template x-if="adPage==='alterego'">
+        <div class="ad-module-fullscreen">
+          <div class="ad-fs-header">
+            <button class="ad-fs-back" @click="adPage='home'">←</button>
+            <div>
+              <div class="ad-fs-title">Alter-Ego Match</div>
+              <div class="ad-fs-subtitle">Fake profiles. Real chemistry.</div>
+            </div>
+          </div>
+          <div class="ad-fs-body">
+            <div class="ad-fs-tabs">
+              <button class="ad-fs-tab" :class="adClassifiedTab==='create_persona' ? 'active' : ''" @click="adClassifiedTab='create_persona'">Create</button>
+              <button class="ad-fs-tab" :class="adClassifiedTab==='swipe' ? 'active' : ''" @click="adClassifiedTab='swipe'; loadSwipeProfiles()">Swipe</button>
+              <button class="ad-fs-tab" :class="adClassifiedTab==='matches' ? 'active' : ''" @click="adClassifiedTab='matches'; loadMatches()">Matches</button>
+            </div>
+
+            <div x-show="adClassifiedTab==='create_persona'">
+              <div class="ad-fs-section">
+                <div class="ad-fs-label">Build Your Alter-Ego</div>
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <input type="text" x-model="adProfileEmoji" placeholder="Emoji" maxlength="4" class="ad-fs-input" style="width:52px;text-align:center;font-size:1.1rem;margin-bottom:0;">
+                  <input type="text" x-model="adProfileName" placeholder="Persona name" maxlength="40" class="ad-fs-input" style="flex:1;margin-bottom:0;">
+                </div>
+                <input type="text" x-model="adProfileTagline" placeholder="Tagline (e.g. 'Trouble in a good way')" maxlength="80" class="ad-fs-input">
+                <textarea x-model="adProfileBio" placeholder="Bio — who is this persona? What do they want?" rows="3" class="ad-fs-input" style="resize:vertical;height:auto;"></textarea>
+                <div style="display:flex;gap:8px;margin-bottom:10px;">
+                  <select x-model="adProfileVibe" class="ad-fs-select" style="flex:1;">
+                    <option value="">Vibe...</option>
+                    <option value="mysterious">Mysterious</option>
+                    <option value="dominant">Dominant</option>
+                    <option value="playful">Playful</option>
+                    <option value="romantic">Romantic</option>
+                    <option value="dangerous">Dangerous</option>
+                    <option value="innocent">Innocent</option>
+                    <option value="wild">Wild</option>
+                  </select>
+                  <div style="flex:1;display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:0.7rem;color:rgba(255,255,255,0.35);">Heat:</span>
+                    <input type="range" x-model.number="adProfileHeat" min="1" max="8" style="flex:1;">
+                    <span style="font-size:0.75rem;" x-text="spicyHeatLabels[adProfileHeat]"></span>
+                  </div>
+                </div>
+                <button class="ad-fs-btn-primary" @click="createProfile()" :disabled="!adProfileName.trim() || !adProfileBio.trim()">Create Persona</button>
+              </div>
+
+              <div class="ad-fs-divider" style="margin-top:6px;">Your Alter-Egos</div>
+              <template x-for="p in adProfiles.filter(p=>p.created_by===myIdentity)" :key="p.id">
+                <div class="ad-fs-card" style="display:flex;align-items:center;gap:14px;">
+                  <div style="font-size:2.2rem;" x-text="p.persona_emoji || '🎭'"></div>
                   <div>
-                    <div style="font-size:0.92rem;font-weight:700;color:var(--fg);" x-text="p.persona_name"></div>
+                    <div style="font-size:0.95rem;font-weight:700;color:#e8e4f0;" x-text="p.persona_name"></div>
                     <div style="font-size:0.72rem;color:#c084fc;" x-text="p.persona_tagline"></div>
                   </div>
                 </div>
-              </div>
-            </template>
-          </div>
-
-          <!-- Swipe deck -->
-          <div x-show="adClassifiedTab==='swipe'">
-            <template x-if="_swipeableProfiles().length === 0">
-              <div style="text-align:center;padding:40px 20px;">
-                <div style="font-size:2rem;margin-bottom:8px;">💫</div>
-                <div style="font-size:0.88rem;color:var(--muted);">No profiles to swipe on.</div>
-                <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Wait for your partner to create personas!</div>
-              </div>
-            </template>
-            <template x-if="_swipeableProfiles().length > 0">
-              <div>
-                <div class="ad-swipe-card" x-data="{swiping:''}">
-                  <div style="text-align:center;">
-                    <div style="font-size:3.5rem;margin-bottom:8px;" x-text="_currentSwipeProfile()?.persona_emoji || '🎭'"></div>
-                    <div style="font-size:1.2rem;font-weight:700;color:var(--fg);" x-text="_currentSwipeProfile()?.persona_name"></div>
-                    <div style="font-size:0.82rem;color:#c084fc;margin-top:2px;" x-text="_currentSwipeProfile()?.persona_tagline"></div>
-                    <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;" x-show="_currentSwipeProfile()?.vibe" x-text="_currentSwipeProfile()?.vibe"></div>
-                    <div style="font-size:0.65rem;margin-top:4px;" x-text="spicyHeatLabels[_currentSwipeProfile()?.heat_level || 1]"></div>
-                  </div>
-                  <div style="font-size:0.88rem;color:var(--fg);line-height:1.5;margin-top:14px;text-align:center;font-style:italic;" x-text="_currentSwipeProfile()?.persona_bio"></div>
-                  <div style="display:flex;gap:16px;justify-content:center;margin-top:20px;">
-                    <button class="ad-swipe-btn swipe-left" @click="swipeProfile('left')">👎 Pass</button>
-                    <button class="ad-swipe-btn swipe-right" @click="swipeProfile('right')">💘 Want</button>
-                  </div>
-                </div>
-                <div style="text-align:center;font-size:0.65rem;color:var(--muted);margin-top:8px;" x-text="(adSwipeIdx+1) + ' / ' + _swipeableProfiles().length"></div>
-              </div>
-            </template>
-          </div>
-
-          <!-- Matches -->
-          <div x-show="adClassifiedTab==='matches'">
-            <template x-if="adMatches.length === 0">
-              <div style="text-align:center;padding:40px 20px;">
-                <div style="font-size:2rem;margin-bottom:8px;">💫</div>
-                <div style="font-size:0.88rem;color:var(--muted);">No matches yet. Keep swiping!</div>
-              </div>
-            </template>
-            <template x-for="m in adMatches" :key="m.id">
-              <div class="ad-match-card">
-                <div style="font-size:1.4rem;text-align:center;margin-bottom:4px;">💘</div>
-                <div style="font-size:0.78rem;text-align:center;color:var(--mint);font-weight:700;">It's a match!</div>
-                <div style="display:flex;justify-content:center;gap:20px;margin-top:10px;">
-                  <div style="text-align:center;">
-                    <div style="font-size:1.6rem;" x-text="m.profile_j_emoji || '🎭'"></div>
-                    <div style="font-size:0.78rem;font-weight:600;color:var(--fg);" x-text="m.profile_j_name"></div>
-                  </div>
-                  <div style="font-size:1.2rem;align-self:center;color:#c084fc;">×</div>
-                  <div style="text-align:center;">
-                    <div style="font-size:1.6rem;" x-text="m.profile_a_emoji || '🎭'"></div>
-                    <div style="font-size:0.78rem;font-weight:600;color:var(--fg);" x-text="m.profile_a_name"></div>
-                  </div>
-                </div>
-              </div>
-            </template>
-          </div>
-        </div>
-
-        <!-- ── MODULE 6: SECRET ADMIRER ── -->
-        <div x-show="adPage==='admirer'">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-            <button class="btn btn-sm" style="padding:6px 12px;" @click="adPage='home'; adActiveAdmirerDay=null;">← Back</button>
-            <div style="font-size:1rem;font-weight:700;color:var(--fg);">🕵️ Secret Admirer</div>
-          </div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Start an admirer day. Drop anonymous messages throughout the day. Reveal yourself at the end.</div>
-
-          <!-- Start a new admirer day or show active -->
-          <div x-show="!adActiveAdmirerDay">
-            <button class="btn btn-primary" style="width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(120,40,180,0.3),rgba(232,121,149,0.2));border:none;margin-bottom:16px;" @click="startAdmirerDay()">Start Secret Admirer Day 🕵️</button>
-
-            <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Past Admirer Days</div>
-            <template x-if="adAdmirerDays.length === 0">
-              <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem;">No admirer days yet.</div>
-            </template>
-            <template x-for="day in adAdmirerDays" :key="day.id">
-              <div class="ad-classified-card" @click="openAdmirerDay(day)">
-                <div style="display:flex;align-items:center;justify-content:space-between;">
-                  <div style="font-size:0.85rem;font-weight:700;color:var(--fg);" x-text="'Admirer Day — ' + day.day_key"></div>
-                  <div style="font-size:0.58rem;padding:2px 8px;border-radius:8px;" :style="day.status==='active' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : 'background:rgba(107,200,151,0.12);color:var(--mint);'" x-text="day.status==='active' ? 'Active' : 'Revealed'"></div>
-                </div>
-                <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;" x-text="day.total_drops + ' messages dropped'"></div>
-                <div style="font-size:0.65rem;color:#c084fc;margin-top:2px;" x-text="day.sender === myIdentity ? 'You were the admirer' : 'You were admired'"></div>
-              </div>
-            </template>
-          </div>
-
-          <!-- Active admirer day -->
-          <div x-show="adActiveAdmirerDay">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <button class="btn btn-sm" style="padding:6px 12px;" @click="adActiveAdmirerDay=null">← Days</button>
-              <div style="flex:1;">
-                <div style="font-size:0.85rem;font-weight:700;color:var(--fg);" x-text="'Admirer Day — ' + adActiveAdmirerDay?.day_key"></div>
-                <div style="font-size:0.62rem;color:#c084fc;" x-text="adActiveAdmirerDay?.sender === myIdentity ? 'You are the secret admirer' : 'Someone is admiring you...'"></div>
-              </div>
+              </template>
             </div>
 
-            <!-- Sender view: drop messages -->
-            <template x-if="adActiveAdmirerDay?.sender === myIdentity && adActiveAdmirerDay?.status === 'active'">
-              <div style="background:rgba(120,40,180,0.06);border:1px solid rgba(120,40,180,0.12);border-radius:16px;padding:14px;margin-bottom:14px;">
-                <div style="font-size:0.7rem;color:#c084fc;font-weight:600;margin-bottom:8px;">Drop a message</div>
-                <div style="display:flex;gap:4px;margin-bottom:8px;">
-                  <button :class="['ad-msg-type-btn', adAdmirerMsgType==='flirt' ? 'active' : '']" @click="adAdmirerMsgType='flirt'">💋 Flirt</button>
-                  <button :class="['ad-msg-type-btn', adAdmirerMsgType==='compliment' ? 'active' : '']" @click="adAdmirerMsgType='compliment'">✨ Compliment</button>
-                  <button :class="['ad-msg-type-btn', adAdmirerMsgType==='dare' ? 'active' : '']" @click="adAdmirerMsgType='dare'">🔥 Dare</button>
-                  <button :class="['ad-msg-type-btn', adAdmirerMsgType==='hint' ? 'active' : '']" @click="adAdmirerMsgType='hint'">🕵️ Hint</button>
+            <div x-show="adClassifiedTab==='swipe'">
+              <template x-if="_swipeableProfiles().length === 0">
+                <div class="ad-fs-empty">
+                  <div style="font-size:2.8rem;margin-bottom:12px;opacity:0.5;">💫</div>
+                  <div>No profiles to swipe on.</div>
+                  <div style="font-size:0.72rem;color:rgba(255,255,255,0.2);margin-top:6px;">Wait for your partner to create personas!</div>
                 </div>
-                <div style="display:flex;gap:8px;">
-                  <input type="text" x-model="adAdmirerMsg" maxlength="300" placeholder="Type your anonymous message..." style="flex:1;padding:12px 16px;border-radius:14px;background:rgba(0,0,0,0.15);border:1px solid rgba(120,40,180,0.15);color:var(--fg);font-size:0.85rem;" @keydown.enter="dropAdmirerMsg()">
-                  <button class="btn" style="padding:12px 18px;border-radius:14px;border-color:rgba(120,40,180,0.3);color:#c084fc;" @click="dropAdmirerMsg()" :disabled="!adAdmirerMsg.trim()">Drop</button>
+              </template>
+              <template x-if="_swipeableProfiles().length > 0">
+                <div>
+                  <div style="padding:40px 28px;border-radius:24px;background:linear-gradient(145deg,rgba(120,40,180,0.1),rgba(232,121,149,0.05));border:1px solid rgba(120,40,180,0.15);text-align:center;">
+                    <div style="font-size:4.5rem;margin-bottom:12px;" x-text="_currentSwipeProfile()?.persona_emoji || '🎭'"></div>
+                    <div style="font-size:1.4rem;font-weight:700;color:#e8e4f0;" x-text="_currentSwipeProfile()?.persona_name"></div>
+                    <div style="font-size:0.88rem;color:#c084fc;margin-top:6px;" x-text="_currentSwipeProfile()?.persona_tagline"></div>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.35);margin-top:4px;" x-show="_currentSwipeProfile()?.vibe" x-text="_currentSwipeProfile()?.vibe"></div>
+                    <div style="font-size:0.65rem;margin-top:4px;" x-text="spicyHeatLabels[_currentSwipeProfile()?.heat_level || 1]"></div>
+                    <div style="font-size:0.92rem;color:rgba(255,255,255,0.6);line-height:1.6;margin-top:20px;font-style:italic;" x-text="_currentSwipeProfile()?.persona_bio"></div>
+                    <div style="display:flex;gap:18px;justify-content:center;margin-top:28px;">
+                      <button style="padding:15px 36px;border-radius:18px;font-size:0.92rem;font-weight:700;border:none;cursor:pointer;background:rgba(232,121,149,0.12);color:#e87995;" @click="swipeProfile('left')">Pass</button>
+                      <button style="padding:15px 36px;border-radius:18px;font-size:0.92rem;font-weight:700;border:none;cursor:pointer;background:rgba(107,200,151,0.12);color:#6bc897;" @click="swipeProfile('right')">Want</button>
+                    </div>
+                  </div>
+                  <div style="text-align:center;font-size:0.65rem;color:rgba(255,255,255,0.2);margin-top:12px;" x-text="(adSwipeIdx+1) + ' / ' + _swipeableProfiles().length"></div>
                 </div>
-                <button class="btn" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;border-color:rgba(232,121,149,0.3);color:var(--rose);" @click="endAdmirerDay()">Reveal Yourself 🎭</button>
-              </div>
-            </template>
+              </template>
+            </div>
 
-            <!-- Drops feed -->
-            <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Messages</div>
-            <template x-for="drop in adAdmirerDrops" :key="drop.id">
-              <div class="ad-admirer-drop">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                  <span x-text="drop.msg_type==='flirt' ? '💋' : (drop.msg_type==='compliment' ? '✨' : (drop.msg_type==='dare' ? '🔥' : '🕵️'))"></span>
-                  <span style="font-size:0.65rem;color:#c084fc;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;" x-text="drop.msg_type"></span>
-                  <span style="font-size:0.58rem;color:var(--muted);margin-left:auto;" x-text="drop.delivered_at ? new Date(drop.delivered_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''"></span>
+            <div x-show="adClassifiedTab==='matches'">
+              <template x-if="adMatches.length === 0">
+                <div class="ad-fs-empty">
+                  <div style="font-size:2.8rem;margin-bottom:12px;opacity:0.5;">💫</div>
+                  <div>No matches yet. Keep swiping!</div>
                 </div>
-                <div style="font-size:0.88rem;color:var(--fg);line-height:1.4;" x-text="drop.message"></div>
-              </div>
-            </template>
-            <template x-if="adAdmirerDrops.length === 0">
-              <div style="text-align:center;padding:24px;color:var(--muted);font-size:0.82rem;" x-text="adActiveAdmirerDay?.sender === myIdentity ? 'Drop your first anonymous message!' : 'No messages yet... someone might be thinking of you.'"></div>
-            </template>
-
-            <!-- Finale (if revealed) -->
-            <template x-if="adActiveAdmirerDay?.status === 'revealed' && adActiveAdmirerDay?.finale_text">
-              <div style="margin-top:16px;text-align:center;background:linear-gradient(135deg,rgba(120,40,180,0.1),rgba(232,121,149,0.08));border:1px solid rgba(120,40,180,0.2);border-radius:16px;padding:20px;">
-                <div style="font-size:2rem;margin-bottom:6px;">🎭</div>
-                <div style="font-size:0.78rem;color:var(--gold);font-weight:700;margin-bottom:6px;">The Admirer Revealed</div>
-                <div style="font-size:0.92rem;color:var(--fg);line-height:1.5;" x-text="adActiveAdmirerDay.finale_text"></div>
-              </div>
-            </template>
+              </template>
+              <template x-for="m in adMatches" :key="m.id">
+                <div style="padding:28px;border-radius:22px;margin-bottom:14px;background:linear-gradient(145deg,rgba(120,40,180,0.08),rgba(232,121,149,0.04));border:1px solid rgba(120,40,180,0.15);">
+                  <div style="font-size:1.4rem;text-align:center;margin-bottom:6px;">💘</div>
+                  <div style="font-size:0.88rem;text-align:center;color:#6bc897;font-weight:700;">It's a match!</div>
+                  <div style="display:flex;justify-content:center;gap:28px;margin-top:18px;">
+                    <div style="text-align:center;">
+                      <div style="font-size:2.2rem;" x-text="m.profile_j_emoji || '🎭'"></div>
+                      <div style="font-size:0.82rem;font-weight:600;color:#e8e4f0;margin-top:4px;" x-text="m.profile_j_name"></div>
+                    </div>
+                    <div style="font-size:1.3rem;align-self:center;color:#c084fc;">×</div>
+                    <div style="text-align:center;">
+                      <div style="font-size:2.2rem;" x-text="m.profile_a_emoji || '🎭'"></div>
+                      <div style="font-size:0.82rem;font-weight:600;color:#e8e4f0;margin-top:4px;" x-text="m.profile_a_name"></div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </div>
           </div>
         </div>
+        </template>
+
+        <!-- ── MODULE 6: SECRET ADMIRER ── -->
+        <template x-if="adPage==='admirer'">
+        <div class="ad-module-fullscreen">
+          <div class="ad-fs-header">
+            <button class="ad-fs-back" @click="adPage='home'; adActiveAdmirerDay=null;">←</button>
+            <div style="flex:1;">
+              <div class="ad-fs-title" x-text="adActiveAdmirerDay ? adActiveAdmirerDay.day_key : 'Secret Admirer'"></div>
+              <div class="ad-fs-subtitle" x-text="adActiveAdmirerDay ? (adActiveAdmirerDay.sender === myIdentity ? 'You are the secret admirer' : 'Someone is admiring you...') : 'Anonymous drops all day. Reveal at the end.'"></div>
+            </div>
+          </div>
+          <div class="ad-fs-body">
+
+            <div x-show="!adActiveAdmirerDay">
+              <button class="ad-fs-btn-primary" style="margin-bottom:22px;" @click="startAdmirerDay()">Start Secret Admirer Day</button>
+
+              <div class="ad-fs-divider">Past Days</div>
+              <template x-if="adAdmirerDays.length === 0">
+                <div class="ad-fs-empty">No admirer days yet.</div>
+              </template>
+              <template x-for="day in adAdmirerDays" :key="day.id">
+                <div class="ad-fs-card" style="cursor:pointer;" @click="openAdmirerDay(day)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="font-size:0.9rem;font-weight:700;color:#e8e4f0;" x-text="day.day_key"></div>
+                    <span class="ad-fs-badge" :style="day.status==='active' ? 'background:rgba(120,40,180,0.12);color:#c084fc;' : 'background:rgba(107,200,151,0.1);color:#6bc897;'" x-text="day.status==='active' ? 'ACTIVE' : 'REVEALED'"></span>
+                  </div>
+                  <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);margin-top:5px;" x-text="day.total_drops + ' drops'"></div>
+                  <div style="font-size:0.65rem;color:#c084fc;margin-top:3px;" x-text="day.sender === myIdentity ? 'You were the admirer' : 'You were admired'"></div>
+                </div>
+              </template>
+            </div>
+
+            <div x-show="adActiveAdmirerDay">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <button class="ad-fs-back" style="width:32px;height:32px;font-size:0.85rem;" @click="adActiveAdmirerDay=null">←</button>
+                <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);">Back to days</div>
+              </div>
+
+              <template x-if="adActiveAdmirerDay?.sender === myIdentity && adActiveAdmirerDay?.status === 'active'">
+                <div class="ad-fs-section">
+                  <div class="ad-fs-label">Drop a Message</div>
+                  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+                    <template x-for="t in [{k:'flirt',i:'💋',l:'Flirt'},{k:'compliment',i:'✨',l:'Compliment'},{k:'dare',i:'🔥',l:'Dare'},{k:'hint',i:'🕵️',l:'Hint'}]" :key="t.k">
+                      <button class="ad-fs-tab" style="flex:0 0 auto;padding:9px 16px;" :class="adAdmirerMsgType===t.k ? 'active' : ''" @click="adAdmirerMsgType=t.k" x-text="t.i + ' ' + t.l"></button>
+                    </template>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <input type="text" x-model="adAdmirerMsg" maxlength="300" placeholder="Type your anonymous message..." class="ad-fs-input" style="flex:1;margin-bottom:0;" @keydown.enter="dropAdmirerMsg()">
+                    <button style="padding:13px 22px;border-radius:14px;background:rgba(120,40,180,0.12);border:1px solid rgba(120,40,180,0.2);color:#c084fc;font-weight:600;font-size:0.88rem;cursor:pointer;" @click="dropAdmirerMsg()" :disabled="!adAdmirerMsg.trim()">Drop</button>
+                  </div>
+                  <button style="width:100%;margin-top:14px;padding:12px;border-radius:14px;background:rgba(232,121,149,0.08);border:1px solid rgba(232,121,149,0.15);color:#e87995;font-size:0.8rem;font-weight:600;cursor:pointer;" @click="endAdmirerDay()">Reveal Yourself</button>
+                </div>
+              </template>
+
+              <div class="ad-fs-divider">Messages</div>
+              <template x-for="drop in adAdmirerDrops" :key="drop.id">
+                <div class="ad-fs-card">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span x-text="drop.msg_type==='flirt' ? '💋' : (drop.msg_type==='compliment' ? '✨' : (drop.msg_type==='dare' ? '🔥' : '🕵️'))"></span>
+                    <span style="font-size:0.62rem;color:#c084fc;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;" x-text="drop.msg_type"></span>
+                    <span style="font-size:0.58rem;color:rgba(255,255,255,0.2);margin-left:auto;" x-text="drop.delivered_at ? new Date(drop.delivered_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : ''"></span>
+                  </div>
+                  <div style="font-size:0.9rem;color:#e8e4f0;line-height:1.5;" x-text="drop.message"></div>
+                </div>
+              </template>
+              <template x-if="adAdmirerDrops.length === 0">
+                <div class="ad-fs-empty" x-text="adActiveAdmirerDay?.sender === myIdentity ? 'Drop your first anonymous message!' : 'No messages yet... someone might be thinking of you.'"></div>
+              </template>
+
+              <template x-if="adActiveAdmirerDay?.status === 'revealed' && adActiveAdmirerDay?.finale_text">
+                <div style="margin-top:22px;text-align:center;background:linear-gradient(135deg,rgba(120,40,180,0.1),rgba(232,121,149,0.06));border:1px solid rgba(120,40,180,0.15);border-radius:20px;padding:28px;">
+                  <div style="font-size:2.5rem;margin-bottom:10px;">🎭</div>
+                  <div style="font-size:0.75rem;color:#f0c27f;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">The Admirer Revealed</div>
+                  <div style="font-size:0.95rem;color:#e8e4f0;line-height:1.6;" x-text="adActiveAdmirerDay.finale_text"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+        </template>
 
         <!-- Twist overlay -->
         <div x-show="adTwistText" class="ad-twist-overlay" @click="adTwistText=''" style="display:none;">
@@ -5488,6 +6344,43 @@
             </div>
           </div>
         </template>
+
+        <!-- Tonight's Vibe -->
+        <div class="vibe-widget">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+            <div style="font-size:0.88rem;font-weight:700;color:var(--fg);">Tonight's Vibe</div>
+            <div x-show="_myVibe() && _partnerVibe()"
+                 style="font-size:0.65rem;font-weight:600;color:var(--muted);">
+              Tonight: <span :style="'color:' + (vibeOptions[effectiveVibe()-1]||{}).textColor" x-text="vibeLabel(effectiveVibe())"></span>
+            </div>
+          </div>
+          <div style="font-size:0.62rem;color:var(--muted);margin-bottom:2px;">Tap where you're at tonight</div>
+
+          <!-- Gradient Track -->
+          <div class="vibe-track">
+            <template x-for="v in vibeOptions" :key="v.level">
+              <div class="vibe-seg"
+                   :class="{ mine: _myVibe()===v.level, partner: _partnerVibe()===v.level }"
+                   :style="'background:' + v.color"
+                   @click="setVibe(v.level)">
+                <div class="vibe-dot"></div>
+                <div class="vibe-seg-label" :style="'color:' + v.textColor" x-text="v.label"></div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Who picked what -->
+          <div x-show="_myVibe() || _partnerVibe()" style="display:flex;justify-content:center;gap:8px;margin-top:4px;">
+            <span x-show="_myVibe()" class="vibe-indicator" style="background:rgba(232,121,149,0.08);">
+              <span class="vibe-indicator-dot" :style="'background:' + (vibeOptions.find(v=>v.level===_myVibe())||{}).textColor"></span>
+              <span style="color:var(--accent);">You</span>
+            </span>
+            <span x-show="_partnerVibe()" class="vibe-indicator" style="background:rgba(111,207,151,0.06);">
+              <span class="vibe-indicator-dot" :style="'background:' + (vibeOptions.find(v=>v.level===_partnerVibe())||{}).textColor"></span>
+              <span style="color:var(--mint);">Partner</span>
+            </span>
+          </div>
+        </div>
 
         <!-- Express Love -->
         <div class="us-section">
@@ -6228,15 +7121,17 @@ function app() {
     weekly:"/api/weekly", daily:"/api/daily", gratitude:"/api/gratitude",
     safe_drop:"/api/safe_drop", monthly_radar:"/api/monthly_radar",
     intimacy:"/api/intimacy", desire_matcher:"/api/desire_matcher",
-    fantasy_vault:"/api/fantasy_vault", dates:"/api/dates", future:"/api/future"
+    fantasy_vault:"/api/fantasy_vault", dates:"/api/dates", future:"/api/future",
+    intimacy_log:"/api/intimacy_log"
   };
 
   const sectionFields = {
     daily: ['entry_date','j_mood','a_mood','shared_tone','j_reflection','a_reflection','shared_pulse','reaction','acknowledged_at','reply'],
     gratitude: ['from_person','to_person','message','reaction','reply'],
     safe_drop: ['created_by','title','message','status','reply_message','replied_at'],
-    intimacy: ['category','j_idea','a_idea','j_preference','a_preference','shared_notes','last_updated'],
-    desire_matcher: ['category','label','description','j_response','a_response'],
+    intimacy: ['category','j_idea','a_idea','j_preference','a_preference','shared_notes','last_updated','heat_tier'],
+    desire_matcher: ['category','label','description','j_response','a_response','heat_tier'],
+    intimacy_log: ['log_date','activity_type','duration_minutes','mood_before','mood_after','location','notes','logged_by','shared'],
     fantasy_vault: ['created_by','title','theme','entry_text','inspiration_link'],
     weekly: ['week_of','j_best_part','a_best_part','j_hard_part','a_hard_part','j_appreciation','a_appreciation','j_support_next_week','a_support_next_week','shared_notes'],
     monthly_radar: ['month_key','person','communication_score','romance_score','intimacy_score','chores_score','finances_score','personal_happiness_score','notes'],
@@ -6309,11 +7204,16 @@ function app() {
     reactionEmojis: ['😂','🥵','🥰','😳','🤯'],
     gamesTab: 'spicy',
     /* ── After Dark state ── */
-    adPage: 'home',
+    adPage: 'home', adActiveSceneCount: 0,
     adScenes: [], adActiveScene: null, adSceneMessages: [],
     adDiary: [], adClassifieds: [], adContracts: [], adProfiles: [], adAdmirerDays: [],
     adMsgType: 'dialogue', adMsgText: '', adTwistText: '',
     adSceneHeatFilter: 0, adScenePolling: null,
+    adSceneTyping: false, adSceneTypingName: '',
+    adSinMeter: 0, adSceneReacting: null,
+    adSceneShowInfo: false, adSceneEndMenu: false,
+    adSceneSummary: null, _adLastTypingPing: 0,
+    _adDareTimer: null,
     /* Diary */
     adDiaryText: '', adDiaryTeaser: '', adDiaryDare: '', adDiaryDareType: 'truth',
     adDiaryRevealing: null, adDiaryRevealText: '',
@@ -6386,6 +7286,72 @@ function app() {
       { emoji: '😐', label: 'Meh' },
       { emoji: '😔', label: 'Low' },
       { emoji: '😤', label: 'Stressed' },
+    ],
+
+    /* ── Tonight's Vibe state ── */
+    vibeData: { today: null, history: [] },
+    _settingVibe: false,
+    vibeOptions: [
+      { level: '1', label: 'Soft', color: 'rgba(180,140,200,0.35)', textColor: '#d4b8e8' },
+      { level: '2', label: 'Warm', color: 'rgba(232,160,180,0.35)', textColor: '#e8a0b4' },
+      { level: '3', label: 'Hot', color: 'rgba(232,121,100,0.4)', textColor: '#e88070' },
+      { level: '4', label: 'Intense', color: 'rgba(200,60,60,0.4)', textColor: '#e06060' },
+      { level: '5', label: 'Wild', color: 'rgba(140,30,60,0.5)', textColor: '#d44070' },
+    ],
+
+    /* ── Intimacy Tracker state ── */
+    intimacyTab: 'ideas',
+    intimacyLogData: [],
+    intimacyCalendar: [],
+    intimacyCalMonth: new Date().toISOString().slice(0, 7),
+    intimacyStats: null,
+    intimacyLogDraft: { log_date: new Date().toISOString().slice(0, 10), activity_type: '', duration_minutes: '', mood_before: '', mood_after: '', location: '', notes: '' },
+    _savingLog: false,
+    intimacyActivityTypes: [
+      { type: 'cuddling', emoji: '🤗', label: 'Cuddling' },
+      { type: 'massage', emoji: '💆', label: 'Massage' },
+      { type: 'foreplay', emoji: '😏', label: 'Foreplay' },
+      { type: 'sex', emoji: '🔥', label: 'Sex' },
+      { type: 'oral', emoji: '💋', label: 'Oral' },
+      { type: 'toys', emoji: '🎲', label: 'Toys' },
+      { type: 'roleplay', emoji: '🎭', label: 'Roleplay' },
+      { type: 'other', emoji: '✨', label: 'Other' },
+    ],
+
+    /* ── Dares + Points state ── */
+    dareEntries: [],
+    dareRewards: [],
+    darePoints: { j_points: 0, a_points: 0 },
+    darePending: [],
+    dareDraft: { dare_text: '', category: 'flirt', difficulty: 'easy' },
+    dareRewardDraft: { title: '', description: '', points_cost: '50' },
+    dareTab: 'active',
+    showDareForm: false,
+    showRewardForm: false,
+    _sendingDare: false,
+    dareCategories: [
+      { value: 'flirt', emoji: '😘', label: 'Flirt' },
+      { value: 'public', emoji: '🌍', label: 'Public' },
+      { value: 'private', emoji: '🔒', label: 'Private' },
+      { value: 'extreme', emoji: '🔥', label: 'Extreme' },
+    ],
+    dareDifficulties: [
+      { value: 'easy', pts: 10, label: 'Easy' },
+      { value: 'medium', pts: 25, label: 'Medium' },
+      { value: 'hard', pts: 50, label: 'Hard' },
+      { value: 'extreme', pts: 100, label: 'Extreme' },
+    ],
+    dareSuggestions: [
+      { text: 'Send me a flirty text in the next 5 minutes', cat: 'flirt', diff: 'easy' },
+      { text: 'Give me a 10-minute massage tonight', cat: 'private', diff: 'easy' },
+      { text: 'Whisper something naughty in my ear in public', cat: 'public', diff: 'medium' },
+      { text: 'Plan a surprise date this week', cat: 'flirt', diff: 'medium' },
+      { text: 'Wear something that drives me wild tonight', cat: 'private', diff: 'medium' },
+      { text: 'Kiss me passionately in a public place', cat: 'public', diff: 'medium' },
+      { text: 'Write me a steamy love note and hide it somewhere', cat: 'flirt', diff: 'easy' },
+      { text: 'Recreate our first date', cat: 'flirt', diff: 'hard' },
+      { text: 'Initiate something new we\'ve never tried', cat: 'extreme', diff: 'hard' },
+      { text: 'Blindfold me and surprise me', cat: 'private', diff: 'hard' },
     ],
 
     /* ── Compliment Jar state ── */
@@ -6858,12 +7824,16 @@ function app() {
           apiGet('/api/partner_intel').catch(() => []),
           apiGet('/api/important_dates').catch(() => []),
           apiGet('/api/date_ideas_v2').catch(() => []),
+          apiGet('/api/ad/scenes').catch(() => []),
+          apiGet('/api/tonight_vibe').catch(() => ({today:null, history:[]})),
+          apiGet('/api/dares/pending?person=' + (localStorage.getItem('myIdentity') || '')).catch(() => []),
+          apiGet('/api/dares/points').catch(() => ({j_points:0, a_points:0})),
           ...keys.map(k => {
             const url = feedSections.has(k) ? routes[k] + '?limit=' + feedLimit : routes[k];
             return apiGet(url).catch(() => null);
           })
         ];
-        const [dash, spicyR, playdateR, photosR, chatR, lettersR, lettersPendR, moodR, jarR, countdownsR, relCounterR, milestonesR, partnerIntelR, impDatesR, dateIdeasR, ...results] = await Promise.all(fetches);
+        const [dash, spicyR, playdateR, photosR, chatR, lettersR, lettersPendR, moodR, jarR, countdownsR, relCounterR, milestonesR, partnerIntelR, impDatesR, dateIdeasR, adScenesR, vibeR, darePendR, darePointsR, ...results] = await Promise.all(fetches);
         if (dash) this.dashboard = dash;
         this.gameRounds.spicy = spicyR;
         this.gameRounds.playdate = playdateR;
@@ -6880,6 +7850,11 @@ function app() {
         this.partnerIntelData = partnerIntelR || [];
         this.importantDates = impDatesR || [];
         this.dateIdeas = dateIdeasR || [];
+        this.adScenes = adScenesR || [];
+        this.adActiveSceneCount = this.adScenes.filter(s => s.status === 'active').length;
+        if (vibeR) this.vibeData = vibeR;
+        this.darePending = darePendR || [];
+        this.darePoints = darePointsR || {j_points:0, a_points:0};
         keys.forEach((k, i) => { if (results[i]) this.data[k] = results[i]; });
       } catch(e) {
         if (e.message === 'UNAUTHORIZED') { this.authed = false; return; }
@@ -7579,7 +8554,7 @@ function app() {
     },
 
     totalPendingGames() {
-      return this.pendingRounds('spicy').length + this.pendingRounds('playdate').length;
+      return this.pendingRounds('spicy').length + this.pendingRounds('playdate').length + this.adActiveSceneCount + this.darePendingCount();
     },
 
     /* ── Game Streak ── */
@@ -8558,7 +9533,17 @@ function app() {
         this.adScenes = scenes; this.adDiary = diary; this.adClassifieds = classifieds;
         this.adContracts = contracts; this.adProfiles = profiles; this.adAdmirerDays = days;
         this.adSwipes = swipes;
+        this.adActiveSceneCount = scenes.filter(s => s.status === 'active').length;
       } catch(e) {}
+    },
+
+    async autoOpenScene() {
+      const active = this.adScenes.filter(s => s.status === 'active');
+      if (active.length === 1) {
+        this.openScene(active[0].id);
+      } else if (active.length > 1) {
+        this.adPage = 'home';
+      }
     },
 
     _adScenarios() {
@@ -8644,8 +9629,15 @@ function app() {
       this.adPage = 'scene_active';
       this.adMsgType = 'dialogue';
       this.adMsgText = '';
-      // Start polling
+      this.adSinMeter = scene.sin_meter || 0;
+      this.adSceneTyping = false;
+      this.adSceneTypingName = '';
+      this.adSceneReacting = null;
+      this.adSceneShowInfo = false;
+      this.adSceneEndMenu = false;
+      this.adSceneSummary = null;
       this._startScenePolling(sceneId);
+      this._resetDareTimer();
       this.$nextTick(() => {
         const el = document.getElementById('ad-scene-messages');
         if (el) el.scrollTop = el.scrollHeight;
@@ -8657,35 +9649,90 @@ function app() {
       this.adScenePolling = setInterval(async () => {
         if (this.adPage !== 'scene_active') { clearInterval(this.adScenePolling); return; }
         try {
-          const msgs = await apiGet('/api/ad/scenes/' + sceneId + '/messages');
+          const [msgs, ts, sm] = await Promise.all([
+            apiGet('/api/ad/scenes/' + sceneId + '/messages'),
+            apiGet('/api/ad/scenes/' + sceneId + '/typing?person=' + this.myIdentity),
+            apiGet('/api/ad/scenes/' + sceneId + '/sinmeter')
+          ]);
+          this.adSceneTyping = ts.typing;
+          this.adSceneTypingName = ts.name || '';
+          this.adSinMeter = sm.sin_meter || 0;
           if (msgs.length !== this.adSceneMessages.length) {
             this.adSceneMessages = msgs;
+            this._resetDareTimer();
             this.$nextTick(() => {
               const el = document.getElementById('ad-scene-messages');
               if (el) el.scrollTop = el.scrollHeight;
             });
           }
         } catch(e) {}
-      }, 3000);
+      }, 1500);
+    },
+
+    _resetDareTimer() {
+      if (this._adDareTimer) clearTimeout(this._adDareTimer);
+      this._adDareTimer = setTimeout(() => this._dareNudge(), 30000);
+    },
+
+    _dareNudge() {
+      if (this.adPage !== 'scene_active' || !this.adActiveScene) return;
+      const nudges = [
+        "Your character wouldn't hold back right now...",
+        "The silence is loud. What happens next?",
+        "They're waiting. What would a stranger do?",
+        "Don't overthink it. Say what you feel.",
+        "This is the moment. Go deeper.",
+        "No one is watching. No one will judge.",
+        "Your character has something to say...",
+        "The tension is building. Break it."
+      ];
+      const nudge = nudges[Math.floor(Math.random() * nudges.length)];
+      this.adSceneMessages = [...this.adSceneMessages, {
+        id: -Date.now(), scene_id: this.adActiveScene.id, from_person: 'S',
+        message: nudge, msg_type: 'director', is_system: true, reactions: '', created_at: new Date().toISOString()
+      }];
+      this.$nextTick(() => {
+        const el = document.getElementById('ad-scene-messages');
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+      this._adDareTimer = setTimeout(() => this._dareNudge(), 45000);
+    },
+
+    async sceneTypingPing() {
+      if (!this.adActiveScene) return;
+      const now = Date.now();
+      if (now - this._adLastTypingPing < 2000) return;
+      this._adLastTypingPing = now;
+      try { await apiPost('/api/ad/scenes/' + this.adActiveScene.id + '/typing', { person: this.myIdentity }); } catch(e) {}
+    },
+
+    cycleMsgType() {
+      const cycle = ['dialogue', 'action', 'whisper', 'confess'];
+      const idx = cycle.indexOf(this.adMsgType);
+      this.adMsgType = cycle[(idx + 1) % cycle.length];
+      const labels = { dialogue: 'Say', action: 'Do', whisper: 'Think (hidden)', confess: 'Confess' };
+      this.showToast(labels[this.adMsgType], 'info');
     },
 
     async sendSceneMsg() {
       if (!this.adMsgText.trim() || !this.adActiveScene) return;
       const sceneId = this.adActiveScene.id;
+      const text = this.adMsgText.trim();
+      const type = this.adMsgType;
+      this.adMsgText = '';
+      this._resetDareTimer();
       try {
         await apiPost('/api/ad/scenes/' + sceneId + '/message', {
-          from_person: this.myIdentity,
-          message: this.adMsgText.trim(),
-          msg_type: this.adMsgType,
-          is_system: false
+          from_person: this.myIdentity, message: text, msg_type: type, is_system: false
         });
-        this.adMsgText = '';
         this.adSceneMessages = await apiGet('/api/ad/scenes/' + sceneId + '/messages');
+        if (type === 'confess') this.adSinMeter = Math.min(100, this.adSinMeter + 5);
+        else this.adSinMeter = Math.min(100, this.adSinMeter + 1);
         this.$nextTick(() => {
           const el = document.getElementById('ad-scene-messages');
           if (el) el.scrollTop = el.scrollHeight;
         });
-        // Check for director prompts
+        // Director prompts at message milestones
         const nonSystem = this.adSceneMessages.filter(m => !m.is_system);
         const sc = this._adScenario(this.adActiveScene.scenario_key);
         if (sc) {
@@ -8694,6 +9741,19 @@ function app() {
           if (idx >= 0 && sc.prompts[idx]) {
             await apiPost('/api/ad/scenes/' + sceneId + '/message', {
               from_person: 'S', message: sc.prompts[idx], msg_type: 'director', is_system: true
+            });
+            this.adSceneMessages = await apiGet('/api/ad/scenes/' + sceneId + '/messages');
+          }
+          // Sin escalation prompts from the director
+          if (this.adSinMeter >= 30 && nonSystem.length === 6) {
+            await apiPost('/api/ad/scenes/' + sceneId + '/message', {
+              from_person: 'S', message: 'The room gets darker. No one can hear you.', msg_type: 'director', is_system: true
+            });
+            this.adSceneMessages = await apiGet('/api/ad/scenes/' + sceneId + '/messages');
+          }
+          if (this.adSinMeter >= 60 && nonSystem.length === 10) {
+            await apiPost('/api/ad/scenes/' + sceneId + '/message', {
+              from_person: 'S', message: 'You realize there are no rules here.', msg_type: 'director', is_system: true
             });
             this.adSceneMessages = await apiGet('/api/ad/scenes/' + sceneId + '/messages');
           }
@@ -8711,18 +9771,69 @@ function app() {
       } catch(e) { this.showToast(e.message, 'error'); }
     },
 
+    async reactToMsg(msgId, emoji) {
+      if (!this.adActiveScene) return;
+      this.adSceneReacting = null;
+      try {
+        await apiPost('/api/ad/scenes/' + this.adActiveScene.id + '/react', { msg_id: msgId, emoji });
+        this.adSceneMessages = await apiGet('/api/ad/scenes/' + this.adActiveScene.id + '/messages');
+        this.adSinMeter = Math.min(100, this.adSinMeter + 3);
+      } catch(e) {}
+    },
+
+    minimizeScene() {
+      if (this.adScenePolling) clearInterval(this.adScenePolling);
+      if (this._adDareTimer) clearTimeout(this._adDareTimer);
+      this.adPage = 'home';
+      this.adActiveScene = null;
+      this.adSceneMessages = [];
+    },
+
     async endScene() {
       if (!this.adActiveScene) return;
-      if (!confirm('End this scene?')) return;
+      this.adSceneEndMenu = true;
+    },
+
+    async burnScene() {
+      if (!this.adActiveScene) return;
+      const sceneId = this.adActiveScene.id;
       try {
-        await apiPost('/api/ad/scenes/' + this.adActiveScene.id + '/end', {});
-        if (this.adScenePolling) clearInterval(this.adScenePolling);
-        await this.loadAfterDark();
+        await apiPost('/api/ad/scenes/' + sceneId + '/burn', {});
+        this._cleanupScene();
+        this.showToast('Scene burned 🔥');
         this.adPage = 'home';
-        this.adActiveScene = null;
-        this.adSceneMessages = [];
-        this.showToast('Scene ended');
-      } catch(e) {}
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+
+    async archiveScene() {
+      if (!this.adActiveScene) return;
+      const sceneId = this.adActiveScene.id;
+      const sc = this._adScenario(this.adActiveScene.scenario_key);
+      const title = (sc?.title || 'Scene') + ' — ' + new Date().toLocaleDateString();
+      // Build summary before archiving
+      const nonSystem = this.adSceneMessages.filter(m => !m.is_system);
+      const totalReactions = this.adSceneMessages.reduce((n, m) => n + (m.reactions ? m.reactions.length : 0), 0);
+      const boldest = [...this.adSceneMessages].filter(m => !m.is_system && m.reactions).sort((a,b) => (b.reactions||'').length - (a.reactions||'').length)[0];
+      try {
+        await apiPost('/api/ad/scenes/' + sceneId + '/archive', { title });
+        this._cleanupScene();
+        this.adSceneSummary = {
+          messages: nonSystem.length,
+          reactions: totalReactions,
+          sinLevel: this.adSinMeter,
+          boldest: boldest ? boldest.message : null
+        };
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+
+    _cleanupScene() {
+      if (this.adScenePolling) clearInterval(this.adScenePolling);
+      if (this._adDareTimer) clearTimeout(this._adDareTimer);
+      this.adSceneEndMenu = false;
+      this.adActiveScene = null;
+      this.adSceneMessages = [];
+      this.adSinMeter = 0;
+      this.loadAfterDark();
     },
 
     /* ── Module 2: Intercepted Diary ── */
@@ -9336,6 +10447,240 @@ function app() {
         await this.loadMoodSync();
       } catch(e) { this.showToast(e.message, 'error'); }
       finally { this._tappingMood = false; }
+    },
+
+    /* ═══════════════════════════════════════════ */
+    /*  TONIGHT'S VIBE                                */
+    /* ═══════════════════════════════════════════ */
+    _myVibe() {
+      const t = this.vibeData.today;
+      if (!t) return '';
+      return this.myIdentity === 'J' ? (t.j_vibe || '') : (t.a_vibe || '');
+    },
+    _partnerVibe() {
+      const t = this.vibeData.today;
+      if (!t) return '';
+      return this.myIdentity === 'J' ? (t.a_vibe || '') : (t.j_vibe || '');
+    },
+    effectiveVibe() {
+      const j = parseInt(this.vibeData.today?.j_vibe || '5');
+      const a = parseInt(this.vibeData.today?.a_vibe || '5');
+      return Math.min(j, a);
+    },
+    vibeLabel(level) {
+      const v = this.vibeOptions.find(v => v.level === String(level));
+      return v ? v.label : '';
+    },
+    vibeEmoji(level) {
+      return '';
+    },
+    async setVibe(level) {
+      if (this._settingVibe) return;
+      this._settingVibe = true;
+      try {
+        const result = await apiPost('/api/tonight_vibe/set', { person: this.myIdentity, level: String(level) });
+        this.vibeData.today = result;
+        this._haptic([20, 40, 20]);
+        const my = this.myIdentity === 'J' ? result.j_vibe : result.a_vibe;
+        const partner = this.myIdentity === 'J' ? result.a_vibe : result.j_vibe;
+        if (my && partner) {
+          const effLevel = Math.min(parseInt(my), parseInt(partner));
+          this.showToast('Tonight: ' + this.vibeLabel(effLevel));
+        } else {
+          this.showToast('Vibe set! Waiting for partner...');
+        }
+      } catch(e) { this.showToast(e.message, 'error'); }
+      finally { this._settingVibe = false; }
+    },
+
+    /* ═══════════════════════════════════════════ */
+    /*  INTIMACY TRACKER                              */
+    /* ═══════════════════════════════════════════ */
+    async loadIntimacyLog() {
+      try {
+        this.intimacyLogData = await apiGet('/api/intimacy_log?limit=100') || [];
+      } catch(e) { console.error(e); }
+    },
+    async loadIntimacyCalendar() {
+      try {
+        this.intimacyCalendar = await apiGet('/api/intimacy_log/calendar?month=' + this.intimacyCalMonth) || [];
+      } catch(e) { console.error(e); }
+    },
+    async loadIntimacyStats() {
+      try {
+        this.intimacyStats = await apiGet('/api/intimacy_log/stats') || null;
+      } catch(e) { console.error(e); }
+    },
+    _calDays() {
+      const [y, m] = this.intimacyCalMonth.split('-').map(Number);
+      const firstDay = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const days = [];
+      for (let i = 0; i < offset; i++) days.push({ key: 'e' + i, num: 0, today: false, hasEntry: false, date: '' });
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = this.intimacyCalMonth + '-' + String(d).padStart(2, '0');
+        days.push({ key: dateStr, num: d, today: dateStr === todayStr, hasEntry: this.intimacyCalendar.some(e => e.log_date === dateStr), date: dateStr });
+      }
+      return days;
+    },
+    _calHasEntry(day) {
+      if (!day) return false;
+      const dateStr = this.intimacyCalMonth + '-' + String(day).padStart(2, '0');
+      return this.intimacyCalendar.some(e => e.log_date === dateStr);
+    },
+    _calEntryType(day) {
+      if (!day) return '';
+      const dateStr = this.intimacyCalMonth + '-' + String(day).padStart(2, '0');
+      const entry = this.intimacyCalendar.find(e => e.log_date === dateStr);
+      return entry ? entry.activity_type : '';
+    },
+    _calPrev() {
+      const [y, m] = this.intimacyCalMonth.split('-').map(Number);
+      const d = new Date(y, m - 2, 1);
+      this.intimacyCalMonth = d.toISOString().slice(0, 7);
+      this.loadIntimacyCalendar();
+    },
+    _calNext() {
+      const [y, m] = this.intimacyCalMonth.split('-').map(Number);
+      const d = new Date(y, m, 1);
+      this.intimacyCalMonth = d.toISOString().slice(0, 7);
+      this.loadIntimacyCalendar();
+    },
+    _calMonthLabel() {
+      const [y, m] = this.intimacyCalMonth.split('-').map(Number);
+      return new Date(y, m - 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+    },
+    _activityEmoji(type) {
+      const at = this.intimacyActivityTypes.find(a => a.type === type);
+      return at ? at.emoji : '✨';
+    },
+    async saveIntimacyLog() {
+      if (this._savingLog || !this.intimacyLogDraft.activity_type) return;
+      this._savingLog = true;
+      try {
+        await apiPost('/api/intimacy_log', {
+          ...this.intimacyLogDraft,
+          logged_by: this.myIdentity,
+          shared: 'true'
+        });
+        this.intimacyLogDraft = { log_date: new Date().toISOString().slice(0, 10), activity_type: '', duration_minutes: '', mood_before: '', mood_after: '', location: '', notes: '' };
+        this.showToast('Logged!');
+        this._haptic([20, 40, 20]);
+        await Promise.all([this.loadIntimacyLog(), this.loadIntimacyCalendar(), this.loadIntimacyStats()]);
+      } catch(e) { this.showToast(e.message, 'error'); }
+      finally { this._savingLog = false; }
+    },
+
+    /* ═══════════════════════════════════════════ */
+    /*  DARES + POINTS                                */
+    /* ═══════════════════════════════════════════ */
+    darePendingCount() {
+      return this.darePending.length;
+    },
+    _myDarePoints() {
+      return this.myIdentity === 'J' ? (this.darePoints.j_points || 0) : (this.darePoints.a_points || 0);
+    },
+    _partnerDarePoints() {
+      return this.myIdentity === 'J' ? (this.darePoints.a_points || 0) : (this.darePoints.j_points || 0);
+    },
+    _daresByStatus(status) {
+      if (status === 'active') return this.dareEntries.filter(d => d.to_person === this.myIdentity && (d.status === 'pending' || d.status === 'accepted'));
+      if (status === 'sent') return this.dareEntries.filter(d => d.from_person === this.myIdentity && d.status !== 'completed' && d.status !== 'declined');
+      if (status === 'completed') return this.dareEntries.filter(d => d.status === 'completed');
+      return this.dareEntries;
+    },
+    _dareCatEmoji(cat) {
+      const c = this.dareCategories.find(x => x.value === cat);
+      return c ? c.emoji : '😘';
+    },
+    _dareDiffLabel(diff) {
+      const d = this.dareDifficulties.find(x => x.value === diff);
+      return d ? d.label : diff;
+    },
+    async loadDares() {
+      try {
+        const [dares, rewards, points, pending] = await Promise.all([
+          apiGet('/api/dares'),
+          apiGet('/api/dare_rewards'),
+          apiGet('/api/dares/points'),
+          apiGet('/api/dares/pending?person=' + this.myIdentity),
+        ]);
+        this.dareEntries = dares || [];
+        this.dareRewards = rewards || [];
+        this.darePoints = points || { j_points: 0, a_points: 0 };
+        this.darePending = pending || [];
+      } catch(e) { console.error(e); }
+    },
+    async sendDare() {
+      if (this._sendingDare || !this.dareDraft.dare_text.trim()) return;
+      this._sendingDare = true;
+      try {
+        const partner = this.myIdentity === 'J' ? 'A' : 'J';
+        await apiPost('/api/dares', {
+          from_person: this.myIdentity,
+          to_person: partner,
+          dare_text: this.dareDraft.dare_text.trim(),
+          category: this.dareDraft.category,
+          difficulty: this.dareDraft.difficulty,
+        });
+        this.dareDraft = { dare_text: '', category: 'flirt', difficulty: 'easy' };
+        this.showDareForm = false;
+        this.showToast('Dare sent!');
+        this._haptic([20, 40, 20]);
+        await this.loadDares();
+      } catch(e) { this.showToast(e.message, 'error'); }
+      finally { this._sendingDare = false; }
+    },
+    async dareAction(dareId, action, proof) {
+      try {
+        if (action === 'complete') {
+          await apiPost('/api/dares/' + dareId + '/complete', { proof_note: proof || '' });
+        } else {
+          await apiPost('/api/dares/' + dareId + '/' + action, {});
+        }
+        this.showToast(action === 'accept' ? 'Dare accepted!' : action === 'complete' ? 'Dare completed! Points earned!' : 'Dare declined.');
+        this._haptic([20, 40, 20]);
+        await this.loadDares();
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+    async deleteDare(dareId) {
+      try {
+        await apiPost('/api/dares/' + dareId + '/delete', {});
+        await this.loadDares();
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+    async createReward() {
+      if (!this.dareRewardDraft.title.trim()) return;
+      try {
+        await apiPost('/api/dare_rewards', {
+          ...this.dareRewardDraft,
+          created_by: this.myIdentity,
+        });
+        this.dareRewardDraft = { title: '', description: '', points_cost: '50' };
+        this.showRewardForm = false;
+        this.showToast('Reward created!');
+        await this.loadDares();
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+    async redeemReward(rewardId) {
+      try {
+        const res = await apiPost('/api/dare_rewards/' + rewardId + '/redeem', { person: this.myIdentity });
+        if (res.ok) {
+          this.showToast('Reward redeemed!');
+          this._haptic([30, 50, 30, 50, 30, 80, 40]);
+        } else {
+          this.showToast('Not enough points!', 'error');
+        }
+        await this.loadDares();
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+    async deleteReward(rewardId) {
+      try {
+        await apiPost('/api/dare_rewards/' + rewardId + '/delete', {});
+        await this.loadDares();
+      } catch(e) { this.showToast(e.message, 'error'); }
     },
 
     /* ═══════════════════════════════════════════ */
